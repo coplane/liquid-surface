@@ -1,6 +1,6 @@
 # Working on PsychoUI
 
-PsychoUI lets a guest write TSX while the application owns the React components and actions. Keep the public API small enough to explain with the [sprint planner](example/guest/planner.tsx).
+PsychoUI lets a guest write TSX while the application owns the React components and actions. Keep the public API small enough to explain with the [sprint planner](site/guest/planner.tsx).
 
 ## Code map
 
@@ -19,4 +19,4 @@ Use one catalog for runtime validation, prompts and declarations. If you change 
 
 Use Node 24+ and the pinned pnpm version. Install with `pnpm install --frozen-lockfile`. Run `pnpm exec playwright install chromium` once, then `pnpm check`. Run `pnpm dev` to work on the playground. Rebuild after editing library sources.
 
-Prefer a focused regression that exercises the public contract or a real browser interaction. Keep tests independent of generated text formatting and private call order. Never edit generated files under `dist/` or `example/guest/catalog.d.ts`.
+Prefer a focused regression that exercises the public contract or a real browser interaction. Keep tests independent of generated text formatting and private call order. Never edit generated files under `dist/` or `site/guest/catalog.d.ts`.

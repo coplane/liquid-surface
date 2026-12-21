@@ -1,6 +1,6 @@
-@import './site/fonts.css';
-@import './site/tokens.css';
-@import './site/code.css';
+@import './ui/fonts.css';
+@import './ui/tokens.css';
+@import './ui/code.css';
 
 :root {
   color-scheme: light;

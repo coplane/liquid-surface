@@ -1,13 +1,13 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, Play } from 'lucide-react'
-import { Header, Footer } from './site/chrome'
-import { Diagram } from './site/diagram'
-import type { Example } from './site/examples'
-import { Walkthrough } from './site/walkthrough'
-import { Playground } from './site/playground'
+import { Header, Footer } from './ui/chrome'
+import { Diagram } from './ui/diagram'
+import type { Example } from './ui/examples'
+import { Walkthrough } from './ui/walkthrough'
+import { Playground } from './ui/playground'
 import './style.css'
-import './site/showcase.css'
+import './ui/showcase.css'
 
 function Home() {
   const [stage, setStage] = useState(0)

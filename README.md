@@ -25,9 +25,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL Vite prints. The [interactive diagram](example/site/diagram.tsx) shows a seat calculator. Select the catalog, user prompt or agent code to see the corresponding source. In the [playground](example/site/playground.tsx), change the pricing rule or try the sprint planner. Save a plan, then change the capacity in the script. The host still enforces its own limit. Both examples use local scripts and need no model or API key.
+Open the local URL Vite prints. The [interactive diagram](site/ui/diagram.tsx) shows a seat calculator. Select the catalog, user prompt or agent code to see the corresponding source. In the [playground](site/ui/playground.tsx), change the pricing rule or try the sprint planner. Save a plan, then change the capacity in the script. The host still enforces its own limit. Both examples use local scripts and need no model or API key.
 
-Run `pnpm site:build` to build the site and quickstart in `example/dist`. The download on the quickstart page is a local package archive made from the same library build.
+Run `pnpm site:build` to build the site and quickstart in `site/dist`. The download on the quickstart page is a local package archive made from the same library build.
 
 ## Add a surface to React
 
@@ -64,7 +64,7 @@ export const catalog = defineCatalog({
 - `event(z.boolean())` passes one validated boolean. For a checkbox, call `onChange(e.currentTarget.checked)` in the adapter.
 - `children: true` accepts nested catalog components, text, lists and fragments. Use stable JSX keys for lists.
 
-Catalog names become JSX identifiers. Use PascalCase for components and lower camel case for actions. Keep the catalog outside the render function so its identity stays stable.
+Catalog names become JSX identifiers. Use PascalCase for components and lower camel case for actions.
 
 ### 2. Mount the script
 
@@ -88,7 +88,9 @@ export function Counter({ source }: { source: string }) {
 
 `source` is a string. With Vite you can import a trusted example using `import source from './counter.tsx?raw'`. Always treat generated scripts as data. Never import them as application modules.
 
-The worker starts a new session when the source, serialized JSON input, catalog identity or worker factory changes. Changing an action handler keeps guest state. Unmounting terminates the worker and aborts pending actions.
+Each mounted `Surface` keeps its own worker and Psychoscript session alive across React renders. The script runs its setup once. Event handlers and `render()` share the same variables until the session ends.
+
+Changing the source, serialized JSON input, catalog object or worker factory starts a new session. Changing an action handler preserves state. Unmounting terminates the worker and signals pending actions to stop.
 
 ### 3. Expose an action
 
@@ -148,11 +150,11 @@ import { catalog } from './catalog'
 await writeFile('guest/catalog.d.ts', await declarations(catalog))
 ```
 
-Keep guest files in their own [TypeScript project](example/guest/tsconfig.json) without React or DOM globals. The [example generator](scripts/example.mjs) loads only the trusted catalog. Use JSON-compatible schemas that Zod can describe as JSON Schema. Constraints such as array lengths are enforced at runtime.
+Keep guest files in their own [TypeScript project](site/guest/tsconfig.json) without React or DOM globals. The [site preparation script](scripts/prepare-site.mjs) loads only the trusted catalogs. Use JSON-compatible schemas that Zod can describe as JSON Schema. Constraints such as array lengths are enforced at runtime.
 
 ### Guest programming model
 
-- Define `function render()` at the top level. Set up data once and keep state in ordinary variables. The runtime awaits each handler, then calls `render()` again. Keep rendering free of side effects.
+- Define `function render()` at the top level and keep it free of side effects. PsychoUI processes events one at a time and redraws after each successful handler. The script can’t show intermediate changes while a handler awaits an action. Use React state in your app for progress indicators.
 - Compose views with local functions and JSX. Only registered components cross into React. Guest functions have no React hooks or lifecycle. Helpers run as normal functions.
 - Use the JavaScript subset supported by Psychoscript. Avoid imports, exports, raw HTML tags, timers, browser APIs and third-party packages. The compiler strips TypeScript annotations without typechecking them.
 - A rejected handler leaves the last frame visible. Changes to guest variables before the error are retained. Setup, render and frame validation errors end the session. Use a React error boundary for failures in your own adapters.

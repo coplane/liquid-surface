@@ -5,8 +5,8 @@ import { build, preview } from 'vite'
 
 let server, browser, page
 before(async () => {
-  await build({ root: 'example', logLevel: 'warn', build: { chunkSizeWarningLimit: 1800 } })
-  server = await preview({ root: 'example', preview: { host: '127.0.0.1', port: 0 } })
+  await build({ root: 'site', logLevel: 'warn', build: { chunkSizeWarningLimit: 1800 } })
+  server = await preview({ root: 'site', preview: { host: '127.0.0.1', port: 0 } })
   browser = await chromium.launch()
   page = await browser.newPage()
   page.setDefaultTimeout(5000)

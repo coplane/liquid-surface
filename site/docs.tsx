@@ -1,13 +1,13 @@
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, Download } from 'lucide-react'
 import { version } from '../package.json'
-import { Header, Footer } from './site/chrome'
-import { Code, CopyButton } from './site/code'
-import { Counter } from './site/counter'
-import { FrameworkTable } from './site/frameworks'
-import counter from './site/counter.tsx?raw'
+import { Header, Footer } from './ui/chrome'
+import { Code, CopyButton } from './ui/code'
+import { Counter } from './ui/counter'
+import { FrameworkTable } from './ui/frameworks'
+import counter from './ui/counter.tsx?raw'
 import './style.css'
-import './site/docs.css'
+import './ui/docs.css'
 
 const archive = 'psychoui-' + version + '.tgz'
 const install = 'pnpm add ./' + archive + ' zod@^4.2.0'
@@ -16,6 +16,7 @@ const sections = [
   ['components', 'Components and events'],
   ['agent', 'Prompt an agent'],
   ['actions', 'Actions'],
+  ['state', 'State and updates'],
   ['types', 'TypeScript'],
   ['security', 'Security'],
   ['comparison', 'Other Gen UI frameworks'],
@@ -102,7 +103,7 @@ function Docs() {
             </div>
             <p>
               Save this as <code>counter.tsx</code> and render <code>&lt;Counter /&gt;</code> in
-              your app. Keep the catalog outside the component so it stays the same across renders.
+              your app.
             </p>
             <Snippet title="counter.tsx" source={counter.trim()} />
             <div className="counter">
@@ -113,16 +114,16 @@ function Docs() {
               <Counter />
             </div>
             <p>
-              The button comes from React. The count lives in the script. Click the button and
-              PsychoUI runs the handler, calls <code>render()</code> again and updates the view.
+              Each click increments <code>count</code>. PsychoUI then calls <code>render()</code>{' '}
+              again to update the button label.
             </p>
           </section>
           <section id="components">
             <h2>Components and events</h2>
             <p>
               A catalog describes the data, components and actions you make available to a script.
-              You can connect an existing design system by passing a React component to{' '}
-              <code>render</code> or writing a small adapter.
+              Pass an existing React component to <code>render</code> or wrap it to expose fewer
+              props. Either way, the component can use React hooks and context.
             </p>
             <ul>
               <li>
@@ -153,12 +154,8 @@ function Docs() {
             <Snippet title="Messages for your model" source={messages} />
             <p>
               Pass the model’s TSX response as a string to <code>Surface</code>. Never import it as
-              a JavaScript module. A script can use local variables, helper functions, JSX and async
-              handlers. It has no imports, React hooks or raw HTML elements.
-            </p>
-            <p>
-              Changing the source, serialized input, catalog identity or worker factory starts a
-              fresh session. Updating the action handlers preserves the script’s state.
+              a JavaScript module. Agents can write helper functions, handle events and compose
+              catalog components with JSX. Scripts can’t import packages or use raw HTML tags.
             </p>
           </section>
           <section id="actions">
@@ -172,9 +169,52 @@ function Docs() {
             <p>
               In an async handler the script can now call{' '}
               <code>count = await actions.save({'{ count }'})</code>. A failed action gives the
-              script a generic error. Use <code>onError</code> in the host for diagnostics. Pass the
-              signal through to requests so unmounting the surface can cancel pending work.
+              script a generic error. Pass the signal to your requests so they can stop when the
+              session ends.
             </p>
+          </section>
+          <section id="state">
+            <h2>State and updates</h2>
+            <p>
+              Each mounted <code>Surface</code> has its own Web Worker and Psychoscript session. The
+              top-level code runs once per session. In the counter, <code>render()</code> and the
+              click handler share the same <code>count</code> variable across clicks, even when the
+              parent React component renders again.
+            </p>
+            <p>
+              PsychoUI handles one event at a time. After a handler succeeds, PsychoUI calls{' '}
+              <code>render()</code> again and sends the full view to React. While a handler awaits{' '}
+              <code>actions.save</code>, later clicks wait in a queue. To show “Saving…” during the
+              request, track its progress in <code>Editor</code> with React state.
+            </p>
+            <p>
+              Scripts can’t use React hooks, timers or DOM APIs. For interactions that need
+              immediate feedback, such as dragging a slider, let the React component follow the
+              pointer and send the final value to the script when the user lets go.
+            </p>
+            <h3>When state resets</h3>
+            <p>
+              Changing <code>source</code>, the serialized <code>input</code> or the catalog object
+              starts a new session. If you supply a custom worker with <code>createWorker</code>,
+              replacing that function also resets the session. Changing action handlers preserves
+              state. Unmounting the surface terminates its worker and signals pending actions to
+              stop.
+            </p>
+            <h3>Loading and errors</h3>
+            <ul>
+              <li>
+                <code>loading</code> sets what the user sees before the first render.
+              </li>
+              <li>
+                <code>onError(error)</code> reports failures to your app. If an event handler
+                throws, the previous view stays interactive. The script keeps any changes the
+                handler made before it failed.
+              </li>
+              <li>
+                <code>fallback(error)</code> returns the UI to show if the session can’t start or
+                the script fails to render.
+              </li>
+            </ul>
           </section>
           <section id="types">
             <h2>TypeScript</h2>

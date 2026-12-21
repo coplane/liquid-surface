@@ -12,6 +12,6 @@
     "jsx": "react-jsx",
     "noEmit": true
   },
-  "exclude": ["example/guest", "example/dist"],
-  "include": ["src", "example", "test/*.ts"]
+  "exclude": ["site/guest", "site/dist"],
+  "include": ["src", "site", "test/*.ts"]
 }

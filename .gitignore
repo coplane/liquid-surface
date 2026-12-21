@@ -2,6 +2,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .DS_Store
-example/guest/catalog.d.ts
-example/guest/pricing/catalog.d.ts
-example/public/*.tgz
+site/guest/catalog.d.ts
+site/guest/pricing/catalog.d.ts
+site/public/*.tgz

@@ -21,13 +21,13 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/build.mjs",
-    "dev": "pnpm site:prepare && vite example",
-    "typecheck": "pnpm site:prepare && tsc --noEmit && tsc -p example/guest && tsc -p example/guest/pricing",
+    "dev": "pnpm site:prepare && vite site",
+    "typecheck": "pnpm site:prepare && tsc --noEmit && tsc -p site/guest && tsc -p site/guest/pricing",
     "test": "pnpm build && node --test test/*.test.mjs",
     "test:browser": "pnpm site:prepare && node --test test/browser.mjs",
     "check": "pnpm typecheck && node --test test/*.test.mjs test/browser.mjs && prettier --check .",
-    "site:prepare": "pnpm build && node scripts/example.mjs",
-    "site:build": "pnpm site:prepare && vite build example"
+    "site:prepare": "pnpm build && node scripts/prepare-site.mjs",
+    "site:build": "pnpm site:prepare && vite build site"
   },
   "peerDependencies": {
     "react": "^19.0.0",
