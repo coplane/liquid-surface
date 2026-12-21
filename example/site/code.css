@@ -1,0 +1,188 @@
+.code-window,
+.workspace {
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: white;
+}
+.code-window,
+.source,
+.preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.toolbar,
+.code-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex: none;
+  min-height: 50px;
+  padding: 0 15px 0 20px;
+  font-size: 14px;
+  font-weight: 490;
+  letter-spacing: -0.016em;
+}
+.toolbar {
+  border-bottom: 1px solid var(--rule);
+}
+.code-footer {
+  border-top: 1px solid var(--rule);
+  min-height: 55px;
+}
+.filename {
+  font: 13px var(--mono);
+}
+.copy {
+  position: relative;
+}
+.copy span:not(:empty) {
+  position: absolute;
+  right: 110%;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: white;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.code-scroll,
+.read-prompt {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: #cbcec8 transparent;
+  background: #fafbf9;
+}
+.code-scroll:focus-visible,
+.read-prompt:focus-visible,
+.code-scroll:focus-within {
+  outline: 1px solid #619d36;
+  outline-offset: -1px;
+}
+.sheet {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  isolation: isolate;
+}
+.sheet pre,
+.sheet textarea,
+.read-prompt {
+  margin: 0;
+  font: 13px/1.72 var(--mono);
+  white-space: pre;
+  tab-size: 2;
+  font-variant-ligatures: none;
+  padding: 18px 25px 24px 58px;
+  border: 0;
+  counter-reset: line;
+}
+.sheet code {
+  font: inherit;
+}
+.sheet .line {
+  position: relative;
+}
+.sheet:has(textarea) code::after {
+  content: '\200b';
+}
+.sheet:not(:has(textarea)) {
+  width: 100%;
+}
+.sheet:not(:has(textarea)) pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sheet:not(:has(textarea)) .line {
+  display: block;
+  min-height: 1.72em;
+}
+.sheet .line:before {
+  position: absolute;
+  left: -52px;
+  text-align: right;
+  width: 32px;
+  user-select: none;
+  content: counter(line);
+  counter-increment: line;
+  color: #6c7267;
+  font-size: 12px;
+  line-height: 1.86;
+}
+.sheet textarea {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+  resize: none;
+  color: transparent;
+  caret-color: var(--ink);
+  background: transparent;
+  outline: 0;
+  overflow: hidden;
+}
+.sheet textarea::selection {
+  background: rgba(98, 181, 33, 0.23);
+  color: transparent;
+}
+.read-prompt strong {
+  display: block;
+  font:
+    530 14px/1.45 Geist,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+.read-prompt strong code {
+  font-size: 13px;
+}
+.read-prompt p {
+  margin-bottom: 19px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid var(--rule);
+}
+.read-prompt pre {
+  white-space: pre-wrap;
+}
+.read-prompt {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #31352d;
+  padding-inline: 22px;
+}
+@media (max-width: 600px) {
+  .toolbar,
+  .code-footer {
+    padding: 0 12px 0 15px;
+    min-height: 46px;
+  }
+  .sheet pre,
+  .sheet textarea,
+  .read-prompt {
+    font-size: 12px;
+    padding: 15px 18px 18px 43px;
+  }
+  .sheet .line:before {
+    left: -44px;
+    font-size: 11px;
+  }
+  .read-prompt {
+    padding-inline: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .sheet:has(textarea) pre {
+    visibility: hidden;
+  }
+  .sheet textarea {
+    color: CanvasText;
+  }
+}

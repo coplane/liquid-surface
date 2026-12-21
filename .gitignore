@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+example/guest/catalog.d.ts
+example/guest/pricing/catalog.d.ts
+example/public/*.tgz

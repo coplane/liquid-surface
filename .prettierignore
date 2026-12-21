@@ -1,0 +1,5 @@
+dist
+example/guest/catalog.d.ts
+pnpm-lock.yaml
+example/guest/pricing/catalog.d.ts
+example/public/*.tgz

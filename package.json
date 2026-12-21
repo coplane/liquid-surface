@@ -1,0 +1,60 @@
+{
+  "name": "psychoui",
+  "version": "0.1.0",
+  "description": "Run interactive TSX in a worker and render it with your own React components.",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./worker.js": "./dist/worker.js",
+    "./author": {
+      "types": "./dist/author.d.ts",
+      "import": "./dist/author.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build.mjs",
+    "dev": "pnpm site:prepare && vite example",
+    "typecheck": "pnpm site:prepare && tsc --noEmit && tsc -p example/guest && tsc -p example/guest/pricing",
+    "test": "pnpm build && node --test test/*.test.mjs",
+    "test:browser": "pnpm site:prepare && node --test test/browser.mjs",
+    "check": "pnpm typecheck && node --test test/*.test.mjs test/browser.mjs && prettier --check .",
+    "site:prepare": "pnpm build && node scripts/example.mjs",
+    "site:build": "pnpm site:prepare && vite build example"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@types/node": "25.9.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.94.0",
+    "playwright": "1.65.1",
+    "prettier": "3.9.9",
+    "prism-react-renderer": "2.4.1",
+    "psychoscript": "0.20.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sucrase": "3.35.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.0",
+    "zod": "4.6.7"
+  },
+  "packageManager": "pnpm@11.5.0",
+  "dependencies": {
+    "json-schema-to-typescript-lite": "15.0.0"
+  }
+}

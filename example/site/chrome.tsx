@@ -1,0 +1,72 @@
+import { ArrowUpRight, ArrowUp, Menu, X } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { version } from '../../package.json'
+
+export function Header({ docs = false }: { docs?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [])
+  return (
+    <header
+      className="site-header"
+      id="top"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false)
+          menuButton.current?.focus()
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
+    >
+      <div className="wrap nav-inner">
+        <a className="wordmark" href="./">
+          PsychoUI
+        </a>
+        <button
+          ref={menuButton}
+          className="nav-menu icon"
+          aria-controls="navigation"
+          aria-expanded={open}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav
+          aria-label="Main"
+          id="navigation"
+          className={open ? 'expanded' : ''}
+          onClick={() => setOpen(false)}
+        >
+          <a href="./#how-it-works">How it works</a>
+          <a href="./#playground">Playground</a>
+          <a href="./docs.html#security">Security</a>
+          <a className="nav-docs" href="./docs.html" aria-current={docs ? 'page' : undefined}>
+            Docs <ArrowUpRight />
+          </a>
+        </nav>
+      </div>
+    </header>
+  )
+}
+export function Footer() {
+  return (
+    <footer className="site-footer wrap">
+      <a className="wordmark" href="./">
+        PsychoUI
+      </a>
+      <span className="version">v{version}</span>
+      <nav aria-label="Footer">
+        <a href="./docs.html">Documentation</a>
+        <a href="./docs.html#security">Security</a>
+        <a href="#top">
+          Back to top <ArrowUp />
+        </a>
+      </nav>
+    </footer>
+  )
+}

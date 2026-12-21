@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": [],
+    "jsx": "preserve",
+    "moduleDetection": "legacy",
+    "noEmit": true
+  },
+  "exclude": ["pricing"]
+}
