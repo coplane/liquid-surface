@@ -156,7 +156,7 @@ export function Playground({ name, select }: { name: Example; select: (name: Exa
     <section className="wrap section playground" id="playground">
       <div className="section-title">
         <h2>Playground</h2>
-        <div role="group" aria-label="Examples" className="examples">
+        <div role="group" aria-label="Examples" className="segmented">
           {(['planner', 'pricing'] as const).map((id) => (
             <button key={id} aria-pressed={name === id} onClick={() => select(id)}>
               {examples[id].name}

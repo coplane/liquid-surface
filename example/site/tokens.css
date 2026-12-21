@@ -1,0 +1,42 @@
+/* The CoPlane tokens used by the examples and documentation. */
+:root {
+  --paper: #fefefc;
+  --blank: #e7e7e5;
+  --panel: color-mix(in srgb, var(--paper) 38%, var(--blank));
+  --ledger: #615f5d;
+  --ink-1: #23201e;
+  --ink-2: #191614;
+  --line: #d6d5d2;
+  --line-strong: #b4b2ae;
+  --currency: #0e4e33;
+  --currency-deep: #0a3d28;
+  --currency-soft: #dde5e0;
+  --sage-soft: #e6ebe8;
+  --slate: #6c8894;
+  --rose-soft: #efe7e5;
+  --status-critical: #7a5450;
+  --status-info: #4b6470;
+  --status-attention: #6b6320;
+
+  --font-display: 'Rhymes Text', Newsreader, Georgia, 'Times New Roman', serif;
+  --font-body: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --tracking-display: -0.022em;
+  --tracking-heading: -0.014em;
+  --tracking-body: -0.005em;
+  --tracking-control: -0.003em;
+  --leading-display: 1.04;
+  --leading-body: 1.55;
+
+  --rule: 1px solid var(--line);
+  --rule-strong: 1px solid var(--line-strong);
+  --shadow-pop: 0 1px 2px rgb(25 22 20 / 8%), 0 4px 12px -2px rgb(25 22 20 / 12%);
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+}

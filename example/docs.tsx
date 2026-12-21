@@ -4,6 +4,7 @@ import { version } from '../package.json'
 import { Header, Footer } from './site/chrome'
 import { Code, CopyButton } from './site/code'
 import { Counter } from './site/counter'
+import { FrameworkTable } from './site/frameworks'
 import counter from './site/counter.tsx?raw'
 import './style.css'
 import './site/docs.css'
@@ -17,6 +18,7 @@ const sections = [
   ['actions', 'Actions'],
   ['types', 'TypeScript'],
   ['security', 'Security'],
+  ['comparison', 'Other Gen UI frameworks'],
 ]
 const messages = `import { catalog } from './counter'
 
@@ -223,6 +225,28 @@ function Docs() {
                 action returns.
               </li>
             </ul>
+          </section>
+          <section id="comparison">
+            <h2>Other Gen UI frameworks</h2>
+            <p>
+              Generative UI libraries differ in what agents write and where the code runs. PsychoUI
+              runs TSX in a Web Worker and renders your React components without an iframe.
+            </p>
+            <FrameworkTable />
+            <h3>How much should the agent decide?</h3>
+            <p>
+              In json-render, an agent can{' '}
+              <a href="https://json-render.dev/docs/watchers">watch for state changes</a> and call a{' '}
+              <a href="https://json-render.dev/docs/computed-values">function you register</a>. In
+              PsychoUI, the agent can also write the function itself and call it from an async event
+              handler. Your app still decides which actions the handler can invoke.
+            </p>
+            <h3>Where the UI lives</h3>
+            <p>
+              Components in your React tree inherit your theme and context. They also run with your
+              page’s privileges. A sandboxed iframe isolates the renderer from the host page, but
+              the two sides need to exchange data and coordinate styling explicitly.
+            </p>
           </section>
         </div>
       </main>

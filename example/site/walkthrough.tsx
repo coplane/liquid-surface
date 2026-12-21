@@ -27,13 +27,8 @@ const steps = [
     source: promptFor('pricing'),
   },
   {
-    title: 'See what the agent writes',
-    body: (
-      <>
-        Here’s one possible response. The agent keeps the seat count in a variable and calculates
-        the price in a function. Each click updates the count and runs <code>render()</code> again.
-      </>
-    ),
+    title: 'Let the agent write TSX',
+    body: 'The agent uses JSX to compose components from your design system and TypeScript to manage state and handle events. Your catalog defines which components and props it can use.',
     filename: 'price.tsx',
     source: examples.pricing.source,
   },
@@ -64,9 +59,8 @@ export function Walkthrough({
     <section className="wrap walkthrough section" id="how-it-works">
       <h2>How it works</h2>
       <p className="section-copy">
-        In the calculator above, your app supplies the seat picker. The agent writes the discount
-        rule as a TypeScript function, so you don’t need to encode calculations and event handlers
-        in JSON.
+        In this example, your app supplies the seat picker and the meter. The agent writes the
+        pricing rule and connects the controls so that changing the seat count updates the total.
       </p>
       <div className="walk-grid">
         <div className="steps" role="group" aria-label="Pricing example steps">

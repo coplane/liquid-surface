@@ -1,12 +1,14 @@
 # PsychoUI on the web
 
-Use a plain PsychoUI wordmark and let the working diagram carry the identity. The host defines the parts that stay fixed. The agent can change how they work together.
+Keep the PsychoUI wordmark and the working diagram at the center of the site. A visitor should be able to follow a request from the component catalog to the agent’s TSX and try the result in React.
 
 ## Visual rules
 
-- Use paper white (#fff) for the page, ink (#11130f) for the host, graphite (#575b55) for secondary text and hairlines (#daddd7) for boundaries. Use electric green (#80ed28) for the programmable part of a diagram or a live value. For text on white use forest (#286509).
-- Set headings in Newsreader with optical sizing. Use Geist for interface text and Geist Mono for code and diagram annotations. Center the headline above the working diagram. Align the rest of the page to the edges of the diagram.
-- Draw diagrams like entries in an engineering manual. Each arrow should describe a real exchange. Dark top edges mark the host. Green top edges mark logic the agent controls. Keep labels readable on a phone and move the arrows when the diagram stacks.
-- Render working examples with the library. Show the actual component registration, prompt and guest code. No simulated model responses or timed typing effects. Use motion to trace a real interaction and respect reduced motion.
+- Use the [site tokens](site/tokens.css) for the landing page, playground and documentation. The palette and controls draw on [CoPlane Perspectives](https://coplane.com/perspectives) and the CoPlane design system.
+- Set headings in Rhymes Text when it’s installed locally. The site bundles Newsreader as the fallback and uses it for the wordmark. Use Inter for body text and controls, and Geist Mono for code, filenames and IDs. Keep the desktop font files out of the public build.
+- Use Paper for the page, Ink for headings and Ledger for supporting text. Give the agent’s code a Currency green background in the diagram. Repeat that green for live values and active controls.
+- Use thin rules and small corners on flat panels. Reserve pills for controls, tabs and labels. The main link uses the ink button with an inset arrow from Perspectives.
+- Keep the headline centered and align the sections below it with the diagram. Each arrow represents a real exchange. Change its direction when the diagram stacks on a phone.
+- Render examples with PsychoUI. Show the same catalog, request and script that the example uses. Respect reduced motion and make keyboard focus visible.
 
-The flow diagrams draw on [The Dawn of Liquid Software](https://www.paradigm.xyz/writing/liquid-software). The [json-render introduction](https://json-render.dev/docs) informed the progression from an application's catalog to the interface a visitor can try.
+The original diagram direction came from [The Dawn of Liquid Software](https://www.paradigm.xyz/writing/liquid-software). The [json-render introduction](https://json-render.dev/docs) informed the progression from an application’s catalog to an interface a visitor can try.

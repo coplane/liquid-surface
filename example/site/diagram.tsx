@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import {
+  Cpu,
+  PanelsTopLeft,
+  SquareFunction,
   Layers,
   Component as Components,
   Braces,
@@ -13,9 +17,8 @@ import { examples } from './examples'
 import { Syntax } from './code'
 
 const { source: price, request } = examples.pricing
-const formula = price
-  .slice(price.indexOf('function price'), price.indexOf('function render'))
-  .trim()
+const [controls, indent] = price.match(/^( *)<Stepper\b.*?<Meter\b.*?\/>/ms)!
+const snippet = controls.trim().replaceAll('\n' + indent, '\n')
 const symbols = {
   Stack: Layers,
   Metric: Gauge,
@@ -37,56 +40,140 @@ function Connector({ join = false }: { join?: boolean }) {
   )
 }
 
-export function Diagram({ inspect }: { inspect: (stage: number) => void }) {
+function Exchange({ send, receive }: { send: string; receive: string }) {
   return (
-    <figure className="figure wrap" aria-label="How an agent builds a seat calculator">
-      <div className="diagram">
-        <div className="inputs">
-          <a href="#example-source" className="module task" onClick={() => inspect(1)}>
-            <span className="module-name">
-              <MessageSquare />
-              User prompt
-              <ArrowUpRight className="peek" />
-            </span>
-            <span className="task-copy">{request}</span>
-          </a>
-          <a href="#example-source" className="module library" onClick={() => inspect(0)}>
-            <span className="module-name">
-              <Components />
-              Component catalog
-              <ArrowUpRight className="peek" />
-            </span>
-            <span className="parts">
-              {Object.entries(symbols).map(([name, Icon]) => (
-                <span key={name}>
-                  <Icon />
-                  {name}
-                </span>
-              ))}
-            </span>
-          </a>
-        </div>
-        <Connector join />
-        <a href="#example-source" className="module logic" onClick={() => inspect(2)}>
+    <div className="exchange">
+      <div className="outgoing">
+        <span>
+          <span className="sr-only">Worker to app. </span>
+          {send}
+        </span>
+      </div>
+      <div className="incoming">
+        <span>
+          <span className="sr-only">App to worker. </span>
+          {receive}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function Execution({ active }: { active: boolean }) {
+  return (
+    <div className="execution" id="execution" inert={!active}>
+      <a href="./docs.html#security" className="module worker">
+        <span className="module-name">
+          <Cpu /> Web Worker <ArrowUpRight className="peek" />
+        </span>
+        <span className="task-copy">Sucrase compiles the agent’s TSX into JavaScript.</span>
+        <span className="module logic">
           <span className="module-name">
-            <Braces />
-            Agent code<span className="file-tag">TSX</span>
+            <Braces /> Psychoscript
           </span>
-          <code className="syntax">
-            <Syntax source={formula} />
-          </code>
-          <span className="view-link">
-            View full code <ArrowUpRight />
+          <span className="task-copy">
+            The interpreter runs the script, tracks state and handles events. The script has no
+            direct access to the DOM or network.
           </span>
-        </a>
-        <Connector />
-        <div className="module result">
-          <div className="module-name">
-            <span className="live-dot" />
-            Live interface
+        </span>
+      </a>
+      <div className="protocol">
+        <span className="protocol-title">Message protocol</span>
+        <Exchange send="Component tree" receive="Event data" />
+        <Exchange send="Action call" receive="Action result" />
+      </div>
+      <a href="./docs.html#components" className="module">
+        <span className="module-name">
+          <PanelsTopLeft /> Native React rendering <ArrowUpRight className="peek" />
+        </span>
+        <span className="task-copy">
+          PsychoUI checks components and props against your catalog. React renders the UI in your
+          page.
+        </span>
+      </a>
+      <a href="./docs.html#actions" className="module">
+        <span className="module-name">
+          <SquareFunction /> App actions <ArrowUpRight className="peek" />
+        </span>
+        <span className="task-copy">
+          The script can call actions you register in your app. PsychoUI checks the arguments and
+          results.
+        </span>
+      </a>
+    </div>
+  )
+}
+
+export function Diagram({ inspect }: { inspect: (stage: number) => void }) {
+  const [showRuntime, setShowRuntime] = useState(false)
+  return (
+    <figure className="figure wrap" aria-label="How PsychoUI builds and runs an interface">
+      <div className="segmented diagram-switch" role="group" aria-label="Diagram view">
+        <button
+          aria-pressed={!showRuntime}
+          aria-controls="build"
+          onClick={() => setShowRuntime(false)}
+        >
+          How it’s built
+        </button>
+        <button
+          aria-pressed={showRuntime}
+          aria-controls="execution"
+          onClick={() => setShowRuntime(true)}
+        >
+          How it runs
+        </button>
+      </div>
+      <div className="diagram-views">
+        <div className="diagram" id="build" inert={showRuntime}>
+          <div className="inputs">
+            <a href="#example-source" className="module task" onClick={() => inspect(1)}>
+              <span className="module-name">
+                <MessageSquare />
+                User prompt
+                <ArrowUpRight className="peek" />
+              </span>
+              <span className="task-copy">{request}</span>
+            </a>
+            <a href="#example-source" className="module library" onClick={() => inspect(0)}>
+              <span className="module-name">
+                <Components />
+                Component catalog
+                <ArrowUpRight className="peek" />
+              </span>
+              <span className="parts">
+                {Object.entries(symbols).map(([name, Icon]) => (
+                  <span key={name}>
+                    <Icon />
+                    {name}
+                  </span>
+                ))}
+              </span>
+            </a>
           </div>
-          <PricingDemo />
+          <Connector join />
+          <a href="#example-source" className="module logic" onClick={() => inspect(2)}>
+            <span className="module-name">
+              <Braces />
+              Agent code<span className="file-tag">TSX</span>
+            </span>
+            <code className="syntax">
+              <Syntax source={snippet} />
+            </code>
+            <span className="view-link">
+              View full code <ArrowUpRight />
+            </span>
+          </a>
+          <Connector />
+          <div className="module result">
+            <div className="module-name">
+              <span className="live-dot" />
+              Live interface
+            </div>
+            <PricingDemo />
+          </div>
         </div>
+        <Execution active={showRuntime} />
       </div>
     </figure>
   )

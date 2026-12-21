@@ -2,9 +2,9 @@
 .workspace {
   overflow: hidden;
   min-width: 0;
-  border: 1px solid var(--rule);
-  border-radius: 9px;
-  background: white;
+  border: var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
 }
 .code-window,
 .source,
@@ -23,18 +23,18 @@
   min-height: 50px;
   padding: 0 15px 0 20px;
   font-size: 14px;
-  font-weight: 490;
-  letter-spacing: -0.016em;
+  font-weight: 500;
+  letter-spacing: var(--tracking-control);
 }
 .toolbar {
-  border-bottom: 1px solid var(--rule);
+  border-bottom: var(--rule);
 }
 .code-footer {
-  border-top: 1px solid var(--rule);
+  border-top: var(--rule);
   min-height: 55px;
 }
 .filename {
-  font: 13px var(--mono);
+  font: 13px var(--font-mono);
 }
 .copy {
   position: relative;
@@ -43,9 +43,9 @@
   position: absolute;
   right: 110%;
   padding: 4px 9px;
-  border-radius: 4px;
-  background: var(--ink);
-  color: white;
+  border-radius: var(--radius-sm);
+  background: var(--ink-2);
+  color: var(--paper);
   white-space: nowrap;
   font-size: 12px;
 }
@@ -55,14 +55,14 @@
   min-height: 0;
   flex: 1;
   scrollbar-width: thin;
-  scrollbar-color: #cbcec8 transparent;
-  background: #fafbf9;
+  scrollbar-color: var(--line-strong) transparent;
+  background: var(--paper);
 }
 .code-scroll:focus-visible,
 .read-prompt:focus-visible,
 .code-scroll:focus-within {
-  outline: 1px solid #619d36;
-  outline-offset: -1px;
+  outline: 2px solid var(--slate);
+  outline-offset: -2px;
 }
 .sheet {
   position: relative;
@@ -75,9 +75,10 @@
 .sheet textarea,
 .read-prompt {
   margin: 0;
-  font: 13px/1.72 var(--mono);
+  font: 13px/1.72 var(--font-mono);
   white-space: pre;
   tab-size: 2;
+  letter-spacing: normal;
   font-variant-ligatures: none;
   padding: 18px 25px 24px 58px;
   border: 0;
@@ -111,7 +112,7 @@
   user-select: none;
   content: counter(line);
   counter-increment: line;
-  color: #6c7267;
+  color: var(--ledger);
   font-size: 12px;
   line-height: 1.86;
 }
@@ -123,22 +124,19 @@
   width: 100%;
   resize: none;
   color: transparent;
-  caret-color: var(--ink);
+  caret-color: var(--ink-2);
   background: transparent;
   outline: 0;
   overflow: hidden;
 }
 .sheet textarea::selection {
-  background: rgba(98, 181, 33, 0.23);
+  background: color-mix(in srgb, var(--currency) 16%, transparent);
   color: transparent;
 }
 .read-prompt strong {
   display: block;
-  font:
-    530 14px/1.45 Geist,
-    Arial,
-    sans-serif;
-  letter-spacing: -0.01em;
+  font: 500 14px/1.45 var(--font-body);
+  letter-spacing: var(--tracking-body);
   margin-bottom: 8px;
 }
 .read-prompt strong code {
@@ -147,7 +145,7 @@
 .read-prompt p {
   margin-bottom: 19px;
   padding-bottom: 19px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: var(--rule);
 }
 .read-prompt pre {
   white-space: pre-wrap;
@@ -155,7 +153,7 @@
 .read-prompt {
   white-space: normal;
   overflow-wrap: anywhere;
-  color: #31352d;
+  color: var(--ink-1);
   padding-inline: 22px;
 }
 @media (max-width: 600px) {

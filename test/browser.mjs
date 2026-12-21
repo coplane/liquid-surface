@@ -22,7 +22,7 @@ after(async () => {
 })
 async function run(source) {
   await page.getByRole('textbox').fill(source)
-  await page.getByRole('button', { name: 'Run' }).click()
+  await page.getByRole('button', { name: 'Run', exact: true }).click()
 }
 test('real worker handles TSX, state, host re-renders and asynchronous actions', async () => {
   try {
@@ -81,6 +81,10 @@ test('the host refuses invalid action arguments and keeps private errors out of 
 test('the calculator links to its editable script and runs changes in a separate view', async () => {
   const demo = page.getByRole('figure')
   await demo.getByRole('button', { name: 'Decrease team seats' }).click()
+  await demo.getByText('$60').waitFor()
+  await demo.getByRole('button', { name: 'How it runs' }).click()
+  await demo.getByRole('link', { name: /Web Worker/ }).waitFor()
+  await demo.getByRole('button', { name: 'How it’s built' }).click()
   await demo.getByText('$60').waitFor()
   await demo.getByRole('button', { name: 'Increase team seats' }).click()
   await demo.getByText('$68').waitFor()
