@@ -1,16 +1,13 @@
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, Download } from 'lucide-react'
-import { name, version } from '../package.json'
-import { Header, Footer } from './ui/chrome'
-import { Code, CopyButton } from './ui/code'
+import { ArrowRight } from 'lucide-react'
+import { Header, Footer, npmUrl } from './ui/chrome'
+import { Code, CopyButton, InstallCommand } from './ui/code'
 import { Counter } from './ui/counter'
 import { FrameworkTable } from './ui/frameworks'
 import counter from './ui/counter.tsx?raw'
 import './style.css'
 import './ui/docs.css'
 
-const archive = `${name.replace('@', '').replace('/', '-')}-${version}.tgz`
-const install = 'pnpm add ./' + archive + ' zod@^4.2.0'
 const sections = [
   ['start', 'Get started'],
   ['components', 'Components and events'],
@@ -54,15 +51,6 @@ import { catalog } from './counter'
 
 await writeFile('catalog.d.ts', await declarations(catalog))`
 
-function InstallCommand({ command }: { command: string }) {
-  return (
-    <div className="install">
-      <code>{command}</code>
-      <CopyButton text={command} label="Copy install command" />
-    </div>
-  )
-}
-
 function Snippet({ title, source }: { title: string; source: string }) {
   return (
     <div className="code-window">
@@ -99,14 +87,10 @@ function Docs() {
               writing a short TSX script.
             </p>
             <p>
-              Download the Liquid Surface archive, move it to the root of a React 19 project using
-              Vite and run the install command there.
+              Install Liquid Surface and Zod from <a href={npmUrl}>npm</a> in your React 19 project.
+              This example uses Vite.
             </p>
-            <a href={'./' + archive} download className="button primary">
-              <Download />
-              Download v{version}
-            </a>
-            <InstallCommand command={install} />
+            <InstallCommand />
             <p>
               Save this as <code>counter.tsx</code> and render <code>&lt;Counter /&gt;</code> in
               your app.

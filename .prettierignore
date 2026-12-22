@@ -2,4 +2,3 @@ dist
 site/guest/catalog.d.ts
 pnpm-lock.yaml
 site/guest/pricing/catalog.d.ts
-site/public/*.tgz

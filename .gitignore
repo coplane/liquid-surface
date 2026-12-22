@@ -4,7 +4,7 @@ dist/
 .DS_Store
 site/guest/catalog.d.ts
 site/guest/pricing/catalog.d.ts
-site/public/*.tgz
+*.tgz
 .wrangler/
 .env
 .env.*

@@ -37,7 +37,7 @@
     "test": "pnpm build && node --test test/*.test.mjs",
     "test:browser": "pnpm site:prepare && node --test test/browser.mjs",
     "check": "pnpm typecheck && node --test test/*.test.mjs test/browser.mjs && prettier --check .",
-    "site:prepare": "pnpm pack --pack-destination site/public && node scripts/prepare-site.mjs",
+    "site:prepare": "pnpm build && node scripts/prepare-site.mjs",
     "site:build": "pnpm site:prepare && vite build site"
   },
   "peerDependencies": {
