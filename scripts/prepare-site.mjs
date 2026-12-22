@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { declarations } from '@coplane/liquid-surface/author'
 
@@ -17,7 +16,3 @@ const { catalog } = await import('../site/dist/catalog.mjs')
 const { pricing } = await import('../site/dist/pricing.mjs')
 await writeFile('site/guest/catalog.d.ts', await declarations(catalog))
 await writeFile('site/guest/pricing/catalog.d.ts', await declarations(pricing))
-
-// The website offers a local tarball while the package is unpublished.
-await mkdir('site/public', { recursive: true })
-execFileSync('npm', ['pack', '--ignore-scripts', '--silent', '--pack-destination', 'site/public'])

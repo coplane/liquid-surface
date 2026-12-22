@@ -23,7 +23,7 @@ The script runs in [Psychoscript](https://github.com/anomalyco/psychoscript) ins
 In a React 19 project, install Liquid Surface and Zod.
 
 ```sh
-npm install @coplane/liquid-surface zod@^4.2.0
+pnpm add @coplane/liquid-surface zod@^4.2.0
 ```
 
 The examples use Vite and a modern browser on HTTPS or localhost.
@@ -183,7 +183,7 @@ pnpm dev
 
 The local site includes the interactive diagram, playground and docs. Both demos run locally without a model or API key. Run `pnpm site:build` to build the site in `site/dist`.
 
-To try a local build in another project, run `npm pack` in the repository root and install the resulting `.tgz` file in your app.
+To try a local build in another project, run `pnpm pack` in the repository root and install the resulting `.tgz` file in your app.
 
 Run `pnpm test` to build the package and test the catalog, host, and bundled worker in Node. Run `pnpm typecheck` to check the host and guest scripts separately. Neither command needs a browser.
 
