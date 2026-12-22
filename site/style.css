@@ -172,6 +172,21 @@ h3 {
   line-height: 1;
   padding-top: 6px;
 }
+.brand,
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.byline {
+  gap: 5px;
+  color: var(--ledger);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.byline:hover {
+  color: var(--ink-2);
+}
 .wordmark img {
   width: 0.92em;
   height: 0.92em;
@@ -883,10 +898,7 @@ a.logic:hover {
     padding-block: 60px;
   }
 }
-@media (max-width: 660px) {
-  .wrap {
-    width: calc(100% - 40px);
-  }
+@media (max-width: 800px) {
   .nav-inner {
     height: 65px;
   }
@@ -926,6 +938,11 @@ a.logic:hover {
     align-items: center;
     padding: 12px 14px;
     font-size: 16px;
+  }
+}
+@media (max-width: 660px) {
+  .wrap {
+    width: calc(100% - 40px);
   }
   .hero {
     padding: 50px 18px 38px;
@@ -1062,6 +1079,22 @@ a.logic:hover {
   .site-footer nav a:last-child {
     margin-left: auto;
     gap: 4px;
+  }
+}
+@media (max-width: 400px) {
+  .brand {
+    gap: 9px;
+  }
+  .site-header .wordmark {
+    font-size: 23px;
+  }
+  .byline {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .byline img {
+    width: 18px;
+    height: auto;
   }
 }
 @media (max-width: 365px) {

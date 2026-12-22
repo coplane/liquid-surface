@@ -32,7 +32,12 @@ export function Header({ docs = false }: { docs?: boolean }) {
       }}
     >
       <div className="wrap nav-inner">
-        <Wordmark />
+        <div className="brand">
+          <Wordmark />
+          <a href="https://coplane.com" className="byline">
+            by <img src="./coplane.svg" alt="" width="22" height="18" /> CoPlane
+          </a>
+        </div>
         <button
           ref={menuButton}
           className="nav-menu icon"
