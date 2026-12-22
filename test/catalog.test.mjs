@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import ts from 'typescript'
 import { z } from 'zod'
-import { component, defineCatalog, event } from 'liquid-surface'
-import { declarations } from 'liquid-surface/author'
+import { component, defineCatalog, event } from '@coplane/liquid-surface'
+import { declarations } from '@coplane/liquid-surface/author'
 
 const catalog = defineCatalog({
   input: z.object({ initial: z.number() }),

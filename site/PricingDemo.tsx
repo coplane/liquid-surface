@@ -1,4 +1,4 @@
-import { Surface } from 'liquid-surface'
+import { Surface } from '@coplane/liquid-surface'
 import { pricing } from './pricing'
 import source from './guest/pricing/price.tsx?raw'
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test } from 'node:test'
 import { Worker } from 'node:worker_threads'
-import { component, event } from 'liquid-surface'
+import { component, event } from '@coplane/liquid-surface'
 import { z } from 'zod'
 import { renderTree } from '../dist/catalog.js'
 

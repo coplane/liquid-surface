@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Braces, Check, Play, RotateCcw } from 'lucide-react'
-import { Surface } from 'liquid-surface'
+import { Surface } from '@coplane/liquid-surface'
 import { catalog } from '../catalog'
 import { pricing } from '../pricing'
 import { Code, CopyButton, Prompt } from './code'

@@ -1,6 +1,6 @@
 # Liquid Surface
 
-[Website](https://liquidsurface.coplane.dev) · [Documentation](https://liquidsurface.coplane.dev/docs.html) · [Playground](https://liquidsurface.coplane.dev/#playground) · [MIT license](LICENSE)
+[Website](https://liquidsurface.coplane.dev) · [Documentation](https://liquidsurface.coplane.dev/docs) · [Playground](https://liquidsurface.coplane.dev/#playground) · [MIT license](https://github.com/coplane/liquid-surface/blob/main/LICENSE)
 
 Let an agent write an interactive view with your React components. You choose the components and actions. The agent writes ordinary TypeScript functions, state and JSX.
 
@@ -16,31 +16,26 @@ function render() {
 
 The script runs in [Psychoscript](https://github.com/anomalyco/psychoscript) inside a Web Worker. React renders the button in your page, with your theme, context and styles. No iframe or model provider is required.
 
-**Experimental.** Start with local, low-risk applications. Read the [security model](SECURITY.md) before accepting generated code or exposing application data.
+**Experimental.** Start with local, low-risk applications. Read the [security model](https://github.com/coplane/liquid-surface/blob/main/SECURITY.md) before accepting generated code or exposing application data.
 
-## Try it locally
+## Install
 
-Use Node 24+ and the pnpm version in `package.json`.
+In a React 19 project, install Liquid Surface and Zod.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm dev
+npm install @coplane/liquid-surface zod@^4.2.0
 ```
 
-Open the local URL Vite prints. The [interactive diagram](site/ui/diagram.tsx) shows a seat calculator. Select the catalog, user prompt or agent code to see the corresponding source. In the [playground](site/ui/playground.tsx), change the pricing rule or try the sprint planner. Save a plan, then change the capacity in the script. The host still enforces its own limit. Both examples use local scripts and need no model or API key.
-
-Run `pnpm site:build` to build the site and quickstart in `site/dist`. The download on the quickstart page is a local package archive made from the same library build.
+The examples use Vite and a modern browser on HTTPS or localhost.
 
 ## Add a surface to React
-
-Run `pnpm build` in this repository, then `pnpm add /path/to/liquid-surface zod` in a React 19 app. The examples use Vite, Zod 4 and a modern browser on HTTPS or localhost.
 
 ### 1. Define your catalog
 
 Declare just the props your application supports. A render function is a trusted React component. It can use hooks, context and your existing design system.
 
 ```tsx
-import { component, defineCatalog, event } from 'liquid-surface'
+import { component, defineCatalog, event } from '@coplane/liquid-surface'
 import { z } from 'zod'
 
 export const catalog = defineCatalog({
@@ -72,7 +67,7 @@ Catalog names become JSX identifiers. Use PascalCase for components and lower ca
 ### 2. Mount the script
 
 ```tsx
-import { Surface } from 'liquid-surface'
+import { Surface } from '@coplane/liquid-surface'
 import { catalog } from './catalog'
 
 export function Counter({ source }: { source: string }) {
@@ -147,13 +142,13 @@ For editor completions or a separate typecheck, install the optional generator w
 
 ```ts
 import { writeFile } from 'node:fs/promises'
-import { declarations } from 'liquid-surface/author'
+import { declarations } from '@coplane/liquid-surface/author'
 import { catalog } from './catalog'
 
 await writeFile('guest/catalog.d.ts', await declarations(catalog))
 ```
 
-Keep guest files in their own [TypeScript project](site/guest/tsconfig.json) without React or DOM globals. The [site preparation script](scripts/prepare-site.mjs) loads only the trusted catalogs. Use JSON-compatible schemas that Zod can describe as JSON Schema. Constraints such as array lengths are enforced at runtime.
+Keep guest files in their own [TypeScript project](https://github.com/coplane/liquid-surface/blob/main/site/guest/tsconfig.json) without React or DOM globals. The [site preparation script](https://github.com/coplane/liquid-surface/blob/main/scripts/prepare-site.mjs) loads only the trusted catalogs. Use JSON-compatible schemas that Zod can describe as JSON Schema. Constraints such as array lengths are enforced at runtime.
 
 ### Guest programming model
 
@@ -175,13 +170,24 @@ Worker                                        React host
 
 Each frame contains a complete tree and a revision number. Functions stay in the interpreter. An event carries the revision and handler ID that produced the visible control. Once React commits a replacement frame, the worker can release older callbacks. Action replies bypass the event queue so a handler can await its own result.
 
-The default worker uses `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`. If your bundler needs an explicit URL, import `liquid-surface/worker.js?url` in Vite and pass a stable `createWorker={() => new Worker(url, { type: 'module' })}` factory defined outside the component.
+The default worker uses `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`. If your bundler needs an explicit URL, import `@coplane/liquid-surface/worker.js?url` in Vite and pass a stable `createWorker={() => new Worker(url, { type: 'module' })}` factory defined outside the component.
 
 ## Development
 
+Use Node 24+ and the pnpm version in `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+The local site includes the interactive diagram, playground and docs. Both demos run locally without a model or API key. Run `pnpm site:build` to build the site in `site/dist`.
+
+To try a local build in another project, run `npm pack` in the repository root and install the resulting `.tgz` file in your app.
+
 Run `pnpm test` to build the package and test the catalog, host, and bundled worker in Node. Run `pnpm typecheck` to check the host and guest scripts separately. Neither command needs a browser.
 
-For the full suite, run `pnpm exec playwright install chromium` once, then `pnpm check`. This adds browser tests against the production site build and a formatting check. See [AGENTS.md](AGENTS.md) for the code map and contribution guidelines.
+For the full suite, run `pnpm exec playwright install chromium` once, then `pnpm check`. This adds browser tests against the production site build and a formatting check. See [AGENTS.md](https://github.com/coplane/liquid-surface/blob/main/AGENTS.md) for the code map and contribution guidelines.
 
 ## Website deployment
 

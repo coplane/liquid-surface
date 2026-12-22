@@ -9,7 +9,7 @@ import counter from './ui/counter.tsx?raw'
 import './style.css'
 import './ui/docs.css'
 
-const archive = `${name}-${version}.tgz`
+const archive = `${name.replace('@', '').replace('/', '-')}-${version}.tgz`
 const install = 'pnpm add ./' + archive + ' zod@^4.2.0'
 const sections = [
   ['start', 'Get started'],
@@ -49,7 +49,7 @@ function Editor({ source }: { source: string }) {
   )
 }`
 const types = `import { writeFile } from 'node:fs/promises'
-import { declarations } from 'liquid-surface/author'
+import { declarations } from '@coplane/liquid-surface/author'
 import { catalog } from './counter'
 
 await writeFile('catalog.d.ts', await declarations(catalog))`

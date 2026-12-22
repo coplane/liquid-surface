@@ -4,7 +4,7 @@ import { setImmediate } from 'node:timers/promises'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { z } from 'zod'
-import { component, defineCatalog, event } from 'liquid-surface'
+import { component, defineCatalog, event } from '@coplane/liquid-surface'
 import { connect } from '../dist/host.js'
 import { limits } from '../dist/protocol.js'
 

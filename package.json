@@ -1,5 +1,5 @@
 {
-  "name": "liquid-surface",
+  "name": "@coplane/liquid-surface",
   "version": "0.1.0",
   "description": "Run interactive TSX in a worker and render it with your own React components.",
   "type": "module",
@@ -9,10 +9,14 @@
     "type": "git",
     "url": "git+https://github.com/coplane/liquid-surface.git"
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
-    "dist"
+    "dist",
+    "SECURITY.md"
   ],
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -27,6 +31,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
     "dev": "pnpm site:prepare && vite site",
     "typecheck": "pnpm site:prepare && tsc --noEmit && tsc -p site/guest && tsc -p site/guest/pricing",
     "test": "pnpm build && node --test test/*.test.mjs",
