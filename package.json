@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "description": "Run interactive TSX in a worker and render it with your own React components.",
   "type": "module",
+  "license": "MIT",
+  "homepage": "https://liquidsurface.coplane.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coplane/liquid-surface.git"
+  },
   "private": true,
   "files": [
     "dist"

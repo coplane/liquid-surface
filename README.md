@@ -1,5 +1,7 @@
 # Liquid Surface
 
+[Website](https://liquidsurface.coplane.dev) · [Documentation](https://liquidsurface.coplane.dev/docs.html) · [Playground](https://liquidsurface.coplane.dev/#playground) · [MIT license](LICENSE)
+
 Let an agent write an interactive view with your React components. You choose the components and actions. The agent writes ordinary TypeScript functions, state and JSX.
 
 For example, a host can expose a button and an initial count. This is the entire script an agent needs to write.
