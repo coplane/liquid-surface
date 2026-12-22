@@ -63,6 +63,15 @@ test('a real worker keeps old handlers through a redraw and releases them after 
   assert.equal(next.args, 4)
 })
 
+test('a second start cannot replace a running worker session', async (t) => {
+  const send = worker(t)
+  const request = start('function render(){return "ready"}')
+  assert.equal((await send(request)).tree, 'ready')
+  const error = await send(request)
+  assert.equal(error.fatal, true)
+  assert.match(error.message, /already started/)
+})
+
 test('a callback cannot impersonate numeric data or vice versa', async (t) => {
   const send = worker(t)
   const frame = await send(

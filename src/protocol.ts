@@ -18,7 +18,14 @@ export function checkSource(source: string) {
 }
 
 export function encode(value: unknown) {
-  const text = JSON.stringify(value, function (_, item: unknown) {
+  const text = JSON.stringify(value, function (key, item: unknown) {
+    // JSON.stringify calls toJSON before the replacer, so a Date already looks like a string.
+    const original: unknown = this[key]
+    if (original !== null && typeof original === 'object' && !Array.isArray(original)) {
+      const proto = Object.getPrototypeOf(original)
+      if (proto !== Object.prototype && proto !== null)
+        throw new TypeError('Expected a plain JSON object')
+    }
     if (
       typeof item === 'function' ||
       typeof item === 'symbol' ||
@@ -33,7 +40,8 @@ export function encode(value: unknown) {
   return text
 }
 
-export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
+export type Json =
+  null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json }
 
 // Omit undefined object fields, including optional keys preserved by Zod.
 export function json(value: unknown): Json {
@@ -49,9 +57,9 @@ export type WireNode = {
 }
 
 export type Message =
-  | { type: 'frame'; revision: number; tree: unknown }
+  | { type: 'frame'; revision: number; tree: Json }
   | { type: 'error'; fatal: boolean; message: string }
-  | { type: 'call'; id: number; name: string; args: unknown }
+  | { type: 'call'; id: number; name: string; args: Json }
   | { type: 'cancel'; id: number }
 
 export type Start = {

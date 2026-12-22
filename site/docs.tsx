@@ -206,11 +206,12 @@ function Docs() {
             </p>
             <h3>When state resets</h3>
             <p>
-              Changing <code>source</code>, the serialized <code>input</code> or the catalog object
-              starts a new session. If you supply a custom worker with <code>createWorker</code>,
-              replacing that function also resets the session. Changing action handlers preserves
-              state. Unmounting the surface terminates its worker and signals pending actions to
-              stop.
+              Changing <code>source</code> or the catalog object starts a new session. Liquid
+              Surface parses <code>input</code> with your catalog schema and starts a new session if
+              the resulting JSON changes. If you supply a custom worker with{' '}
+              <code>createWorker</code>, replacing that function also resets the session. Changing
+              action handlers preserves state. Unmounting the surface terminates its worker and
+              signals pending actions to stop.
             </p>
             <h3>Loading and errors</h3>
             <ul>

@@ -1,5 +1,11 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
+
+const tsc = fileURLToPath(import.meta.resolve('typescript/bin/tsc'))
+await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true })
+execFileSync(process.execPath, [tsc, '-p', 'tsconfig.build.json'], { stdio: 'inherit' })
 
 const { metafile } = await build({
   bundle: true,

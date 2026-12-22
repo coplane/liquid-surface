@@ -1,28 +1,26 @@
 import type { ReactNode } from 'react'
 import { z } from 'zod'
-import { renderTree, type Actions, type Catalog, type Handlers } from './catalog.js'
-import {
-  encode,
-  json,
-  limits,
-  type Json,
-  type Message,
-  type Request,
-  type Start,
-} from './protocol.js'
+import { own, renderTree, type Actions, type Catalog, type Handlers } from './catalog.js'
+import { json, limits, type Json, type Message, type Request } from './protocol.js'
 
 const id = z.int().nonnegative()
-const message: z.ZodType<Message> = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('frame'), revision: id, tree: z.unknown() }),
-  z.object({ type: z.literal('error'), fatal: z.boolean(), message: z.string() }),
-  z.object({ type: z.literal('call'), id, name: z.string(), args: z.unknown() }),
-  z.object({ type: z.literal('cancel'), id }),
-])
-const actionArgs = z.json()
+// The envelope is already normalized by json(). Its payloads must be present, even when null.
+const payload = z.custom<Json>((value) => value !== undefined)
+const message: z.ZodType<Message> = z.preprocess(
+  json,
+  z.discriminatedUnion('type', [
+    z.object({ type: z.literal('frame'), revision: z.int().positive(), tree: payload }),
+    z.object({ type: z.literal('error'), fatal: z.boolean(), message: z.string() }),
+    z.object({ type: z.literal('call'), id, name: z.string(), args: payload }),
+    z.object({ type: z.literal('cancel'), id }),
+  ]),
+)
 
 interface Host {
   worker: Worker
-  onFrame: (node: ReactNode, revision: number) => void
+  source: string
+  input: Json
+  onFrame: (node: ReactNode, release: () => void) => void
   onError: (error: Error, fatal: boolean) => void
 }
 
@@ -63,7 +61,7 @@ export function connect<A extends Actions>(
     if (!outstanding || closed) return
     const remaining = deadline - performance.now()
     const delay = pending.size ? remaining : Math.min(remaining, limits.watchdogMs)
-    timer = setTimeout(() => report(new Error('Surface timed out')), delay)
+    timer = setTimeout(() => report(new Error('Surface timed out')), Math.max(0, delay))
   }
   function beginFrame() {
     deadline = performance.now() + limits.evaluationMs + limits.responseGraceMs
@@ -77,21 +75,13 @@ export function connect<A extends Actions>(
     clearTimeout(timer)
     if (--outstanding > 0) beginFrame()
   }
-  async function invoke(id: number, name: string, args: unknown) {
+  async function invoke(id: number, name: string, args: Json) {
     const controller = new AbortController()
     try {
-      const available = handlers()
-      const action = catalog.actions[name]
-      const run = available?.[name]
-      if (
-        !Object.hasOwn(catalog.actions, name) ||
-        !available ||
-        !Object.hasOwn(available, name) ||
-        !action ||
-        !run
-      )
-        throw new Error('Unknown action')
-      const input = action.input.parse(actionArgs.parse(args)) as z.output<A[string]['input']>
+      const action = own(catalog.actions, name)
+      const run = own(handlers(), name)
+      if (!action || !run) throw new Error('Unknown action')
+      const input = action.input.parse(args) as z.output<A[string]['input']>
       pending.set(id, controller)
       watch()
       const output = await run(input, { signal: controller.signal })
@@ -109,13 +99,9 @@ export function connect<A extends Actions>(
       }
     }
   }
-  worker.onerror = (event) =>
-    report(new Error(event.message || 'Could not start the Liquid Surface worker'))
-  worker.onmessageerror = () => report(new Error('Unreadable worker message'))
-  worker.onmessage = ({ data }: MessageEvent<unknown>) => {
+  function receive({ data }: MessageEvent<unknown>) {
     if (closed) return
     try {
-      encode(data)
       const msg = message.parse(data)
       switch (msg.type) {
         case 'call':
@@ -127,48 +113,54 @@ export function connect<A extends Actions>(
           pending.get(msg.id)?.abort()
           if (pending.delete(msg.id)) watch()
           break
-        case 'error':
-          if (!msg.fatal) complete()
-          report(new Error(msg.message), msg.fatal)
+        case 'error': {
+          const fatal = msg.fatal || lastRevision === 0
+          if (!fatal) complete()
+          report(new Error(msg.message), fatal)
           break
+        }
         case 'frame': {
           const { revision } = msg
           if (revision <= lastRevision) throw new Error('Surface frame revisions must increase')
           complete()
           lastRevision = revision
-          const tree = renderTree(catalog.components, msg.tree, (id, payload, raw) => {
+          const tree = renderTree(catalog.components, msg.tree, (id, parse) => {
             if (closed) return
             if (outstanding >= limits.events)
               return report(new Error('Too many pending events'), false)
             let value: Json
             try {
-              value = payload ? json(payload.parse(raw)) : null
+              value = parse()
             } catch (error) {
               return report(error, false)
             }
             schedule()
             send({ type: 'event', revision, id, value })
           })
-          host.onFrame(tree, revision)
+          host.onFrame(tree, () => send({ type: 'release', revision }))
         }
       }
     } catch (error) {
       report(error)
     }
   }
-  return {
-    start(source: string, input: Json) {
-      const start: Start = {
-        type: 'start',
-        source,
-        input,
-        components: Object.keys(catalog.components),
-        actions: Object.keys(catalog.actions),
-      }
-      schedule()
-      send(start)
-    },
-    release: (revision: number) => send({ type: 'release', revision }),
-    close,
+
+  try {
+    worker.onerror = (event) =>
+      report(new Error(event.message || 'Could not start the Liquid Surface worker'))
+    worker.onmessageerror = () => report(new Error('Unreadable worker message'))
+    worker.onmessage = receive
+    schedule()
+    send({
+      type: 'start',
+      source: host.source,
+      input: host.input,
+      components: Object.keys(catalog.components),
+      actions: Object.keys(catalog.actions),
+    })
+  } catch (error) {
+    close()
+    throw error
   }
+  return close
 }

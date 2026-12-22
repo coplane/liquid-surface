@@ -2,7 +2,7 @@ import { createElement, type ReactNode } from 'react'
 import { z } from 'zod'
 import { prompt } from './describe.js'
 import { EventSpec } from './event.js'
-import { limits, type WireNode } from './protocol.js'
+import { json, limits, type Json, type WireNode } from './protocol.js'
 
 type Shape = Record<string, z.ZodType | EventSpec>
 type Callback<T> = T extends z.ZodType ? (value: z.input<T>) => void : () => void
@@ -22,13 +22,19 @@ const node: z.ZodType<WireNode> = z.strictObject({
   children: z.unknown().optional(),
 })
 
-type Send = (id: number, payload?: z.ZodType, value?: unknown) => void
-type View = (child: unknown) => ReactNode
+type Send = (id: number, parse: () => Json) => void
+const adapter = Symbol('adapter')
+
 export interface Component {
-  description?: string
-  props: Shape
-  children: boolean
-  element: (raw: WireNode, key: string | number, send: Send, view: View) => ReactNode
+  readonly description?: string
+  readonly data: z.ZodObject
+  readonly events: ReadonlyMap<string, EventSpec>
+  readonly children: boolean
+  readonly [adapter]: (props: Record<string, unknown>) => ReactNode
+}
+
+export function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined
 }
 
 /** Map a closed set of guest props to a trusted React component. */
@@ -46,38 +52,31 @@ export function component<P extends Shape, C extends boolean = false>(definition
     if (prop instanceof EventSpec) callbacks.set(name, prop)
     else fields[name] = prop
   }
-  const dataSchema = z.strictObject(fields)
-  const Adapter = definition.render
   return {
     description: definition.description,
-    props: definition.props,
+    data: z.strictObject(fields),
+    events: callbacks,
     children: !!definition.children,
-    element(raw, key, send, view) {
-      const data = dataSchema.parse(raw.props)
-      if ('children' in raw && !definition.children)
-        throw new Error(raw.kind + ' does not accept children')
-      const events = raw.events ?? {}
-      for (const name of Object.keys(events)) {
-        if (!callbacks.has(name)) throw new Error('Unexpected callback: ' + raw.kind + '.' + name)
-      }
-      const bound: Record<string, (value?: unknown) => void> = {}
-      for (const [name, { payload, isOptional }] of callbacks) {
-        const id = Object.hasOwn(events, name) ? events[name] : undefined
-        if (id === undefined) {
-          if (!isOptional) throw new Error('Missing callback: ' + raw.kind + '.' + name)
-          continue
-        }
-        bound[name] = payload ? (value: unknown) => send(id, payload, value) : () => send(id)
-      }
-      const children = definition.children ? { children: view(raw.children ?? null) } : {}
-      const props = { ...data, ...bound, ...children, key }
-      // Only validated data, bound callbacks and host-rendered children reach React.
-      return createElement(
-        Adapter,
-        props as Parameters<typeof Adapter>[0] & { key: string | number },
-      )
-    },
+    [adapter]: definition.render as Component[typeof adapter],
   }
+}
+
+function bindEvents(component: Component, { kind, events }: WireNode, send: Send) {
+  for (const name of Object.keys(events ?? {})) {
+    if (!component.events.has(name)) throw new Error('Unexpected callback: ' + kind + '.' + name)
+  }
+  const bound: Record<string, (value?: unknown) => void> = {}
+  for (const [name, { payload, isOptional }] of component.events) {
+    const id = own(events, name)
+    if (id === undefined) {
+      if (!isOptional) throw new Error('Missing callback: ' + kind + '.' + name)
+      continue
+    }
+    bound[name] = payload
+      ? (value: unknown) => send(id, () => json(payload.parse(value)))
+      : () => send(id, () => null)
+  }
+  return bound
 }
 
 export interface Action {
@@ -156,11 +155,20 @@ export function renderTree(
       return value
     if (Array.isArray(value)) return value.map((child, i) => visit(child, depth + 1, i))
     const item = node.parse(value)
-    const { kind, key } = item
-    if (!Object.hasOwn(components, kind)) throw new Error('Unknown component: ' + kind)
-    return components[kind]!.element(item, key ?? index, send, (child) =>
-      visit(child, depth + 1, 0),
-    )
+    const spec = own(components, item.kind)
+    if (!spec) throw new Error('Unknown component: ' + item.kind)
+    if ('children' in item && !spec.children)
+      throw new Error(item.kind + ' does not accept children')
+
+    const props = spec.data.parse(item.props)
+    const callbacks = bindEvents(spec, item, send)
+    const children = spec.children ? { children: visit(item.children ?? null, depth + 1, 0) } : {}
+    return createElement(spec[adapter], {
+      ...props,
+      ...callbacks,
+      ...children,
+      key: item.key ?? index,
+    })
   }
   return visit(tree, 0, 0)
 }

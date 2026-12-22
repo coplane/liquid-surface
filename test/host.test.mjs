@@ -31,25 +31,35 @@ function mount(t, save) {
       worker.closed = true
     },
   }
-  const host = connect(catalog, () => ({ save }), {
+  const close = connect(catalog, () => ({ save }), {
     worker,
-    onFrame: (node) => frames.push(node),
+    source: '',
+    input: null,
+    onFrame(node, release) {
+      frames.push({ node, release })
+    },
     onError: (error, fatal) => errors.push({ message: error.message, fatal }),
   })
-  t.after(host.close)
-  host.start('', null)
+  t.after(close)
   sent.length = 0
-  return { worker, host, receive: (data) => worker.onmessage({ data }), sent, frames, errors }
+  return {
+    worker,
+    close,
+    receive: (data) => worker.onmessage({ data }),
+    sent,
+    frames,
+    errors,
+  }
 }
 
 test('invalid event payloads reach onError and the next event still works', (t) => {
-  const { receive, frames, errors, sent, host } = mount(t)
+  const { receive, frames, errors, sent, close } = mount(t)
   receive({
     type: 'frame',
     revision: 1,
     tree: { kind: 'Step', props: {}, children: 'Add', events: { onStep: 0, onReset: 1 } },
   })
-  const [button] = frames
+  const [{ node: button }] = frames
   assert.equal(renderToStaticMarkup(button), '<button>Add</button>')
   button.props.onStep({ target: 'dom' })
   assert.equal(errors[0].fatal, false)
@@ -59,9 +69,37 @@ test('invalid event payloads reach onError and the next event still works', (t) 
     { type: 'event', revision: 1, id: 0, value: { count: 3 } },
     { type: 'event', revision: 1, id: 1, value: null },
   ])
-  host.close()
+  close()
   button.props.onStep('invalid')
   assert.equal(errors.length, 1)
+})
+
+test('a failed start terminates the worker before returning control to the caller', (t) => {
+  const worker = {
+    postMessage() {
+      throw new Error('Cannot start')
+    },
+    terminate: t.mock.fn(),
+  }
+  assert.throws(
+    () =>
+      connect(catalog, () => undefined, {
+        worker,
+        source: '',
+        input: null,
+        onFrame: assert.fail,
+        onError: assert.fail,
+      }),
+    /Cannot start/,
+  )
+  assert.equal(worker.terminate.mock.callCount(), 1)
+})
+
+test('an error before the first frame cannot leave the surface loading', (t) => {
+  const { receive, worker, errors } = mount(t)
+  receive({ type: 'error', fatal: false, message: 'No first frame' })
+  assert.equal(worker.closed, true)
+  assert.deepEqual(errors, [{ message: 'No first frame', fatal: true }])
 })
 
 test('the host refuses undeclared fields before mounting an adapter', (t) => {
@@ -78,10 +116,18 @@ test('the host refuses undeclared fields before mounting an adapter', (t) => {
 test('a replayed revision cannot replace the visible frame', (t) => {
   const { receive, frames, worker } = mount(t)
   receive({ type: 'frame', revision: 1, tree: { kind: 'Step', props: {}, events: { onStep: 0 } } })
-  frames[0].props.onStep({ count: 1 })
+  frames[0].node.props.onStep({ count: 1 })
   receive({ type: 'frame', revision: 1, tree: 'stale' })
   assert.equal(worker.closed, true)
   assert.equal(frames.length, 1)
+})
+
+test('structured clone objects cannot masquerade as JSON in a worker request', (t) => {
+  const { receive, worker, errors, sent } = mount(t, assert.fail)
+  receive({ type: 'call', id: 1, name: 'save', args: { history: new Map([['one', 1]]) } })
+  assert.equal(worker.closed, true)
+  assert.equal(errors[0].fatal, true)
+  assert.deepEqual(sent, [])
 })
 
 test('invalid arguments never reach the host action', (t) => {
@@ -122,9 +168,9 @@ test('a pending action gets time for confirmation and a stalled worker still tim
 })
 
 test('a fatal release error preserves the worker diagnostic when no frame is pending', (t) => {
-  const { receive, host, errors } = mount(t)
+  const { receive, frames, errors } = mount(t)
   receive({ type: 'frame', revision: 1, tree: 'hi' })
-  host.release(1)
+  frames[0].release()
   receive({ type: 'error', fatal: true, message: 'Release failed' })
   assert.deepEqual(errors, [{ message: 'Release failed', fatal: true }])
 })

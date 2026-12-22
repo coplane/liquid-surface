@@ -3,9 +3,9 @@ import type { z } from 'zod'
 import type { Actions, Catalog } from './catalog.js'
 import { describe } from './describe.js'
 
-function comment(description?: string) {
+function comment(description?: string, indent = '') {
   return description
-    ? '/** ' + description.replaceAll('*/', '* /').replace(/\s+/g, ' ') + ' */\n'
+    ? indent + '/** ' + description.replaceAll('*/', '* /').replace(/\s+/g, ' ') + ' */\n'
     : ''
 }
 
@@ -34,7 +34,7 @@ export async function declarations(catalog: Catalog<z.ZodType, Actions>): Promis
     const result = name + '.result'
     fields[args] = input
     fields[result] = output
-    return `${comment(description)}  ${name}(args: ${ref(args)}): Promise<${ref(result)}>`
+    return `${comment(description, '  ')}  ${name}(args: ${ref(args)}): Promise<${ref(result)}>`
   })
   const model = await compile(
     {

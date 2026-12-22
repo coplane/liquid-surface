@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { z } from 'zod'
 import { type Actions, type Catalog, type Handlers } from './catalog.js'
 import { connect } from './host.js'
-import { checkSource, encode, json } from './protocol.js'
+import { checkSource, encode, type Json } from './protocol.js'
 
 export type SurfaceProps<I extends z.ZodType, A extends Actions> = {
   catalog: Catalog<I, A>
@@ -21,69 +21,81 @@ function defaultWorker() {
   })
 }
 
-type Frame = { node: ReactNode; revision: number; release: (revision: number) => void }
+type Result =
+  | { kind: 'frame'; key: symbol; node: ReactNode; release: () => void }
+  | { kind: 'error'; key: symbol; error: Error }
 
-/** A new source, catalog, worker factory or JSON input starts a fresh session. */
+/** A new source, catalog, worker factory or parsed input starts a fresh session. */
 export function Surface<I extends z.ZodType, A extends Actions>(
   props: SurfaceProps<I, A>,
 ): ReactNode {
-  const { source, catalog, createWorker = defaultWorker } = props
-  const [state, setState] = useState<Frame | Error | null>(null)
-  const current = useRef(props)
-  useLayoutEffect(() => {
-    current.current = props
-  })
-  useLayoutEffect(() => {
-    if (state && !(state instanceof Error)) state.release(state.revision)
-  }, [state])
+  const { catalog } = props
+  const [result, setResult] = useState<Result>()
   const input = useMemo(() => {
     try {
-      return encode(props.input)
+      return { value: encode(catalog.input.parse(props.input)) }
     } catch (error) {
-      return error instanceof Error ? error : new Error(String(error))
+      return { error: error instanceof Error ? error : new Error(String(error)) }
     }
-  }, [props.input])
+  }, [catalog, props.input])
 
+  // Recreating an equivalent input (including an invalid one) must not restart the session.
+  const key = useMemo(
+    () => Symbol(),
+    [props.source, catalog, props.createWorker, input.value, input.error?.message],
+  )
+  const state = result?.key === key ? result : undefined
+  const latest = useRef({ props, input })
   useLayoutEffect(() => {
+    latest.current = { props, input }
+  })
+  useEffect(() => {
+    if (state?.kind === 'frame') state.release()
+  }, [state])
+
+  // Disconnect before a previous worker can call handlers from the next commit.
+  useLayoutEffect(() => {
+    const {
+      props: { source, catalog, createWorker = defaultWorker },
+      input,
+    } = latest.current
     let stale = false
-    let connection: ReturnType<typeof connect<A>> | undefined
-    setState(null)
+    let close: (() => void) | undefined
     const onError = (error: Error, fatal: boolean) => {
       if (stale) return
-      if (fatal) setState(error)
-      current.current.onError?.(error)
+      if (fatal) setResult({ kind: 'error', key, error })
+      latest.current.props.onError?.(error)
     }
     // React StrictMode runs a setup/cleanup pair before the real mount.
     queueMicrotask(() => {
       if (stale) return
-      let worker: Worker | undefined
       try {
-        if (input instanceof Error) throw input
+        if (input.error) throw input.error
         checkSource(source)
-        const value = json(catalog.input.parse(JSON.parse(input)))
-        worker = createWorker()
-        const active = connect<A>(catalog, () => current.current.actions, {
-          worker,
+        close = connect<A>(catalog, () => latest.current.props.actions, {
+          source,
+          input: JSON.parse(input.value) as Json,
+          worker: createWorker(),
           onError,
-          onFrame(node, revision) {
-            if (!stale) setState({ node, revision, release: active.release })
+          onFrame(node, release) {
+            if (!stale) setResult({ kind: 'frame', key, node, release })
           },
         })
-        connection = active
-        active.start(source, value)
       } catch (error) {
-        if (connection) connection.close()
-        else worker?.terminate()
         onError(error instanceof Error ? error : new Error(String(error)), true)
       }
     })
     return () => {
       stale = true
-      connection?.close()
+      close?.()
     }
-  }, [catalog, createWorker, source, input])
+  }, [key])
 
-  if (state instanceof Error)
-    return props.fallback ? props.fallback(state) : <span role="alert">Surface unavailable</span>
-  return state ? state.node : props.loading
+  if (!state) return props.loading
+  if (state.kind === 'frame') return state.node
+  return props.fallback ? (
+    props.fallback(state.error)
+  ) : (
+    <span role="alert">Surface unavailable</span>
+  )
 }

@@ -93,7 +93,7 @@ export function Counter({ source }: { source: string }) {
 
 Each mounted `Surface` keeps its own worker and Psychoscript session alive across React renders. The script runs its setup once. Event handlers and `render()` share the same variables until the session ends.
 
-Changing the source, serialized JSON input, catalog object or worker factory starts a new session. Changing an action handler preserves state. Unmounting terminates the worker and signals pending actions to stop.
+Changing the source, catalog object or worker factory starts a new session. Liquid Surface parses the input with your catalog schema and restarts the session only if the resulting JSON changes. Changing an action handler preserves state. Unmounting terminates the worker and signals pending actions to stop.
 
 ### 3. Expose an action
 

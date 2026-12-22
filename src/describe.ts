@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import type { Actions, Catalog } from './catalog.js'
-import { EventSpec } from './event.js'
 
 // A surface consumes parsed input, action results and events. It produces
 // component props and action arguments, before the host parses them.
@@ -10,27 +9,17 @@ function schema(value: z.ZodType, io: 'input' | 'output') {
 }
 
 export function describe(catalog: Catalog<z.ZodType, Actions>) {
-  const components = Object.entries(catalog.components).map(([name, spec]) => {
-    const fields: Record<string, z.ZodType> = {}
-    const events: { name: string; optional: boolean; payload: ReturnType<typeof schema> | null }[] =
-      []
-    for (const [key, prop] of Object.entries(spec.props)) {
-      if (prop instanceof EventSpec)
-        events.push({
-          name: key,
-          optional: prop.isOptional,
-          payload: prop.payload ? schema(prop.payload, 'output') : null,
-        })
-      else fields[key] = prop
-    }
-    return {
+  const components = Object.entries(catalog.components).map(([name, spec]) => ({
+    name,
+    description: spec.description,
+    children: spec.children,
+    props: Object.keys(spec.data.shape).length ? schema(spec.data, 'input') : undefined,
+    events: Array.from(spec.events, ([name, { payload, isOptional }]) => ({
       name,
-      description: spec.description,
-      children: spec.children,
-      props: Object.keys(fields).length ? schema(z.strictObject(fields), 'input') : undefined,
-      events,
-    }
-  })
+      optional: isOptional,
+      payload: payload ? schema(payload, 'output') : undefined,
+    })),
+  }))
   const actions = Object.entries(catalog.actions).map(([name, spec]) => ({
     name,
     description: spec.description,

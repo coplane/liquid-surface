@@ -26,7 +26,7 @@
   },
   "sideEffects": false,
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/build.mjs",
+    "build": "node scripts/build.mjs",
     "dev": "pnpm site:prepare && vite site",
     "typecheck": "pnpm site:prepare && tsc --noEmit && tsc -p site/guest && tsc -p site/guest/pricing",
     "test": "pnpm build && node --test test/*.test.mjs",
