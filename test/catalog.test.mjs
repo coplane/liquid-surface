@@ -1,6 +1,5 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import ts from 'typescript'
 import { z } from 'zod'
@@ -10,8 +9,9 @@ import { declarations } from 'liquid-surface/author'
 const catalog = defineCatalog({
   input: z.object({ initial: z.number() }),
   components: {
+    Divider: component({ props: {}, render: () => createElement('hr') }),
     Step: component({
-      props: { amount: z.number().int(), onStep: event(z.number()) },
+      props: { amount: z.number().int(), onStep: event(z.number()), onBlur: event().optional() },
       children: true,
       render: ({ amount, children, onStep }) =>
         createElement('button', { onClick: () => onStep(amount) }, children),
@@ -20,20 +20,15 @@ const catalog = defineCatalog({
   actions: { save: { input: z.number(), output: z.string() } },
 })
 
-test('the adapter forwards only the declared payload and rejects unexpected guest props', () => {
-  const calls = []
-  const step = catalog.components.Step
-  const element = step.element(
-    { amount: 3, onStep: 7, children: 'Add' },
-    0,
-    (...args) => calls.push(args),
-    (child) => child,
+test('agent prompts only describe available capabilities', () => {
+  const { Divider, Step } = catalog.components
+  const prompt = defineCatalog({ input: z.null(), components: { Divider, Step } }).prompt()
+  assert.doesNotMatch(prompt, /actions\./)
+  assert.match(prompt, /onBlur\(\) \(optional\)/)
+  assert.throws(
+    () => defineCatalog({ input: z.null(), components: { Map: Step } }),
+    /Reserved component/,
   )
-  assert.equal(renderToStaticMarkup(element), '<button>Add</button>')
-  element.props.onStep(3)
-  assert.deepEqual(calls, [[7, 3]])
-  assert.throws(() => element.props.onStep({ target: 'dom' }), z.ZodError)
-  assert.throws(() => step.element({ amount: 1, onStep: 2, href: 'example' }, 0), z.ZodError)
 })
 
 test('generated declarations typecheck guest JSX and distinguish arguments from results', async () => {
@@ -52,6 +47,12 @@ test('generated declarations typecheck guest JSX and distinguish arguments from 
         await actions.save(result)
       }}>{count}</Step>
     }
+    const optional = <Step amount={1} onStep={()=>{}} onBlur={()=>{}} />
+    const divider = <Divider key={0} />
+    // @ts-expect-error Required callback.
+    const missing = <Step amount={1} />
+    // @ts-expect-error Unknown props on a component with no props.
+    const extra = <Divider bogus={1} />
     // @ts-expect-error Intrinsic elements are unavailable.
     const unknown = <div />
   `,

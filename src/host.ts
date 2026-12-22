@@ -1,15 +1,24 @@
 import type { ReactNode } from 'react'
-import type { z } from 'zod'
+import { z } from 'zod'
 import { renderTree, type Actions, type Catalog, type Handlers } from './catalog.js'
 import {
-  checkSize,
+  encode,
   json,
   limits,
-  message,
   type Json,
+  type Message,
   type Request,
   type Start,
 } from './protocol.js'
+
+const id = z.int().nonnegative()
+const message: z.ZodType<Message> = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('frame'), revision: id, tree: z.unknown() }),
+  z.object({ type: z.literal('error'), fatal: z.boolean(), message: z.string() }),
+  z.object({ type: z.literal('call'), id, name: z.string(), args: z.unknown() }),
+  z.object({ type: z.literal('cancel'), id }),
+])
+const actionArgs = z.json()
 
 interface Host {
   worker: Worker
@@ -28,6 +37,9 @@ export function connect<A extends Actions>(
   let timer: ReturnType<typeof setTimeout> | undefined
   let closed = false
   let outstanding = 0
+  let lastRevision = 0
+  let deadline = 0
+
   const send = (value: Request) => {
     if (!closed) worker.postMessage(value)
   }
@@ -44,18 +56,29 @@ export function connect<A extends Actions>(
     if (fatal) close()
     host.onError(reason instanceof Error ? reason : new Error(String(reason)), fatal)
   }
-  const watch = () => setTimeout(() => report(new Error('Surface timed out')), limits.watchdogMs)
+  // A confirmation can take longer than a render. Only the host can extend the
+  // short watchdog, and repeated calls cannot extend the deadline for a frame.
+  function watch() {
+    clearTimeout(timer)
+    if (!outstanding || closed) return
+    const remaining = deadline - performance.now()
+    const delay = pending.size ? remaining : Math.min(remaining, limits.watchdogMs)
+    timer = setTimeout(() => report(new Error('Surface timed out')), delay)
+  }
+  function beginFrame() {
+    deadline = performance.now() + limits.evaluationMs + limits.responseGraceMs
+    watch()
+  }
   function schedule() {
-    if (outstanding++ === 0) timer = watch()
+    if (outstanding++ === 0) beginFrame()
   }
   function complete() {
     if (outstanding === 0) throw new Error('Unexpected worker response')
     clearTimeout(timer)
-    if (--outstanding > 0) timer = watch()
+    if (--outstanding > 0) beginFrame()
   }
   async function invoke(id: number, name: string, args: unknown) {
     const controller = new AbortController()
-    pending.set(id, controller)
     try {
       const available = handlers()
       const action = catalog.actions[name]
@@ -68,7 +91,9 @@ export function connect<A extends Actions>(
         !run
       )
         throw new Error('Unknown action')
-      const input = action.input.parse(json(args)) as z.output<A[string]['input']>
+      const input = action.input.parse(actionArgs.parse(args)) as z.output<A[string]['input']>
+      pending.set(id, controller)
+      watch()
       const output = await run(input, { signal: controller.signal })
       if (!controller.signal.aborted)
         send({ type: 'result', id, ok: true, value: json(action.output.parse(output)) })
@@ -78,7 +103,10 @@ export function connect<A extends Actions>(
       send({ type: 'result', id, ok: false, error: 'Action failed: ' + name })
       report(error, false)
     } finally {
-      if (pending.get(id) === controller) pending.delete(id)
+      if (pending.get(id) === controller) {
+        pending.delete(id)
+        watch()
+      }
     }
   }
   worker.onerror = (event) =>
@@ -87,7 +115,7 @@ export function connect<A extends Actions>(
   worker.onmessage = ({ data }: MessageEvent<unknown>) => {
     if (closed) return
     try {
-      checkSize(data)
+      encode(data)
       const msg = message.parse(data)
       switch (msg.type) {
         case 'call':
@@ -97,19 +125,27 @@ export function connect<A extends Actions>(
           break
         case 'cancel':
           pending.get(msg.id)?.abort()
-          pending.delete(msg.id)
+          if (pending.delete(msg.id)) watch()
           break
         case 'error':
-          complete()
+          if (!msg.fatal) complete()
           report(new Error(msg.message), msg.fatal)
           break
         case 'frame': {
-          complete()
           const { revision } = msg
-          const tree = renderTree(catalog.components, msg.tree, (id, value) => {
+          if (revision <= lastRevision) throw new Error('Surface frame revisions must increase')
+          complete()
+          lastRevision = revision
+          const tree = renderTree(catalog.components, msg.tree, (id, payload, raw) => {
             if (closed) return
             if (outstanding >= limits.events)
               return report(new Error('Too many pending events'), false)
+            let value: Json
+            try {
+              value = payload ? json(payload.parse(raw)) : null
+            } catch (error) {
+              return report(error, false)
+            }
             schedule()
             send({ type: 'event', revision, id, value })
           })

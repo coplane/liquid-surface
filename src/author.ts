@@ -3,30 +3,38 @@ import type { z } from 'zod'
 import type { Actions, Catalog } from './catalog.js'
 import { describe } from './describe.js'
 
+function comment(description?: string) {
+  return description
+    ? '/** ' + description.replaceAll('*/', '* /').replace(/\s+/g, ' ') + ' */\n'
+    : ''
+}
+
 /** Generate a standalone ambient .d.ts for a guest editor. Run in Node, never in the worker. */
 export async function declarations(catalog: Catalog<z.ZodType, Actions>): Promise<string> {
   const { input, components, actions } = describe(catalog)
   const fields: Record<string, unknown> = { input }
   const globals: string[] = []
   const ref = (name: string) => 'LiquidSurface[' + JSON.stringify(name) + ']'
-  for (const { name, props, events, children } of components) {
-    fields[name] = props
+  for (const { name, props, events, children, description } of components) {
+    if (props) fields[name] = props
     const extra = children ? ['children?: SurfaceChild'] : []
-    for (const [key, payload] of Object.entries(events)) {
+    for (const { name: key, optional, payload } of events) {
       const id = name + '.' + key
       if (payload) fields[id] = payload
-      extra.push(JSON.stringify(key) + ': (' + (payload ? 'value: ' + ref(id) : '') + ') => void')
+      const argument = payload ? `value: ${ref(id)}` : ''
+      extra.push(`${JSON.stringify(key)}${optional ? '?' : ''}: (${argument}) => void`)
     }
-    const type = ref(name) + (extra.length ? ' & { ' + extra.join('; ') + ' }' : '')
-    globals.push('declare function ' + name + '(props: ' + type + '): JSX.Element')
+    const parts = props ? [ref(name)] : []
+    if (extra.length) parts.push(`{ ${extra.join('; ')} }`)
+    const type = parts.join(' & ') || 'Record<never, never>'
+    globals.push(`${comment(description)}declare function ${name}(props: ${type}): JSX.Element`)
   }
-  const methods = actions.map((action) => {
-    const { name } = action
-    fields[name + '.args'] = action.input
-    fields[name + '.result'] = action.output
-    return (
-      '  ' + name + '(args: ' + ref(name + '.args') + '): Promise<' + ref(name + '.result') + '>'
-    )
+  const methods = actions.map(({ name, input, output, description }) => {
+    const args = name + '.args'
+    const result = name + '.result'
+    fields[args] = input
+    fields[result] = output
+    return `${comment(description)}  ${name}(args: ${ref(args)}): Promise<${ref(result)}>`
   })
   const model = await compile(
     {

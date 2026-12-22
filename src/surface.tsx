@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { z } from 'zod'
 import { type Actions, type Catalog, type Handlers } from './catalog.js'
 import { connect } from './host.js'
-import { checkSize, json, limits } from './protocol.js'
+import { checkSource, encode, json } from './protocol.js'
 
 export type SurfaceProps<I extends z.ZodType, A extends Actions> = {
   catalog: Catalog<I, A>
@@ -36,7 +36,13 @@ export function Surface<I extends z.ZodType, A extends Actions>(
   useLayoutEffect(() => {
     if (state && !(state instanceof Error)) state.release(state.revision)
   }, [state])
-  const input = JSON.stringify(props.input)
+  const input = useMemo(() => {
+    try {
+      return encode(props.input)
+    } catch (error) {
+      return error instanceof Error ? error : new Error(String(error))
+    }
+  }, [props.input])
 
   useLayoutEffect(() => {
     let stale = false
@@ -50,11 +56,14 @@ export function Surface<I extends z.ZodType, A extends Actions>(
     // React StrictMode runs a setup/cleanup pair before the real mount.
     queueMicrotask(() => {
       if (stale) return
+      let worker: Worker | undefined
       try {
-        checkSize(source, limits.source)
+        if (input instanceof Error) throw input
+        checkSource(source)
         const value = json(catalog.input.parse(JSON.parse(input)))
+        worker = createWorker()
         const active = connect<A>(catalog, () => current.current.actions, {
-          worker: createWorker(),
+          worker,
           onError,
           onFrame(node, revision) {
             if (!stale) setState({ node, revision, release: active.release })
@@ -63,7 +72,8 @@ export function Surface<I extends z.ZodType, A extends Actions>(
         connection = active
         active.start(source, value)
       } catch (error) {
-        connection?.close()
+        if (connection) connection.close()
+        else worker?.terminate()
         onError(error instanceof Error ? error : new Error(String(error)), true)
       }
     })

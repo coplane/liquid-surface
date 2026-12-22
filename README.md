@@ -64,9 +64,10 @@ export const catalog = defineCatalog({
 
 - `event()` discards all arguments, including React's click event.
 - `event(z.boolean())` passes one validated boolean. For a checkbox, call `onChange(e.currentTarget.checked)` in the adapter.
+- `event().optional()` lets the script omit a callback. If you declare `onBlur` this way, call it with `onBlur?.()` in the adapter. You can also use `event(schema).optional()` for callbacks with a payload.
 - `children: true` accepts nested catalog components, text, lists and fragments. Use stable JSX keys for lists.
 
-Catalog names become JSX identifiers. Use PascalCase for components and lower camel case for actions.
+Catalog names become JSX identifiers. Use PascalCase for components and lower camel case for actions. Choose names that don’t shadow built-ins such as `Map` or `Date`.
 
 ### 2. Mount the script
 
@@ -140,9 +141,9 @@ The guest can call `count = await actions.save({ count })` in an async handler. 
 
 ## Give an agent the API
 
-Use `catalog.prompt()` as instructions alongside the user's task. It describes the available data, components, required callbacks and action signatures. It contains the input schema only. Supply runtime values through `<Surface input={…} />`.
+Use `catalog.prompt()` as instructions alongside the user's task. It describes the available data, components, required and optional callbacks, and action signatures. It contains the input schema only. Supply runtime values through `<Surface input={…} />`.
 
-For editor completions or a separate typecheck, generate ambient TypeScript declarations in Node.
+For editor completions or a separate typecheck, install the optional generator with `pnpm add -D json-schema-to-typescript-lite@^15`. Run it in Node to generate declarations from the catalog.
 
 ```ts
 import { writeFile } from 'node:fs/promises'
@@ -178,12 +179,9 @@ The default worker uses `new Worker(new URL('./worker.js', import.meta.url), { t
 
 ## Development
 
-```sh
-pnpm exec playwright install chromium
-pnpm check
-```
+Run `pnpm test` to build the package and test the catalog, host, and bundled worker in Node. Run `pnpm typecheck` to check the host and guest scripts separately. Neither command needs a browser.
 
-`pnpm check` builds the package, typechecks host and guest separately, runs the contract tests and production Chromium suite, and checks formatting. Use `pnpm test` for the fast Node suite. See [AGENTS.md](AGENTS.md) for the code map and contribution guidelines.
+For the full suite, run `pnpm exec playwright install chromium` once, then `pnpm check`. This adds browser tests against the production site build and a formatting check. See [AGENTS.md](AGENTS.md) for the code map and contribution guidelines.
 
 ## Website deployment
 

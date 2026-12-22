@@ -54,6 +54,15 @@ import { catalog } from './counter'
 
 await writeFile('catalog.d.ts', await declarations(catalog))`
 
+function InstallCommand({ command }: { command: string }) {
+  return (
+    <div className="install">
+      <code>{command}</code>
+      <CopyButton text={command} label="Copy install command" />
+    </div>
+  )
+}
+
 function Snippet({ title, source }: { title: string; source: string }) {
   return (
     <div className="code-window">
@@ -97,10 +106,7 @@ function Docs() {
               <Download />
               Download v{version}
             </a>
-            <div className="install">
-              <code>{install}</code>
-              <CopyButton text={install} label="Copy install command" />
-            </div>
+            <InstallCommand command={install} />
             <p>
               Save this as <code>counter.tsx</code> and render <code>&lt;Counter /&gt;</code> in
               your app.
@@ -138,6 +144,11 @@ function Docs() {
                 Use <code>event(z.boolean())</code> to send one checked value. In a checkbox
                 adapter, call <code>onChange(e.currentTarget.checked)</code>.
               </li>
+              <li>
+                Use <code>event().optional()</code> or <code>event(schema).optional()</code> when
+                the script can omit a callback. For example, an adapter can call an optional blur
+                handler with <code>onBlur?.()</code>.
+              </li>
             </ul>
             <p>
               The <a href="./#how-it-works">calculator walkthrough</a> shows how to register four
@@ -170,7 +181,8 @@ function Docs() {
               In an async handler the script can now call{' '}
               <code>count = await actions.save({'{ count }'})</code>. A failed action gives the
               script a generic error. Pass the signal to your requests so they can stop when the
-              session ends.
+              session ends. The two-minute time limit for a script evaluation includes time spent
+              waiting for actions and confirmations.
             </p>
           </section>
           <section id="state">
@@ -220,8 +232,10 @@ function Docs() {
             <h2>TypeScript</h2>
             <p>
               Liquid Surface removes type annotations when it runs a script. For editor completions
-              and type checking, generate declarations from the same catalog in Node.
+              and type checking, install the optional generator and use the catalog to create
+              declarations in Node.
             </p>
+            <InstallCommand command="pnpm add -D json-schema-to-typescript-lite@^15" />
             <Snippet title="generate.ts" source={types} />
             <p>
               Give scripts their own TypeScript project with <code>jsx: "preserve"</code>,{' '}

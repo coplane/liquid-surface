@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 export const limits = {
   source: 128_000,
   message: 512_000,
@@ -7,21 +5,54 @@ export const limits = {
   nodes: 1000,
   pending: 8,
   events: 32,
-  evaluationMs: 30_000,
   watchdogMs: 35_000,
+  evaluationMs: 120_000,
+  responseGraceMs: 5_000,
 }
 
-const jsonValue = z.json()
-export type Json = z.infer<typeof jsonValue>
-export function checkSize(value: unknown, max: number = limits.message) {
-  const encoded = JSON.stringify(value)
-  if (encoded === undefined || new TextEncoder().encode(encoded).length > max)
-    throw new Error('Liquid Surface message is invalid or exceeds ' + max + ' bytes')
+const utf8 = new TextEncoder()
+
+export function checkSource(source: string) {
+  if (utf8.encode(source).length > limits.source)
+    throw new Error('Liquid Surface source exceeds ' + limits.source + ' bytes')
 }
+
+export function encode(value: unknown) {
+  const text = JSON.stringify(value, function (_, item: unknown) {
+    if (
+      typeof item === 'function' ||
+      typeof item === 'symbol' ||
+      (typeof item === 'number' && !Number.isFinite(item)) ||
+      (item === undefined && Array.isArray(this))
+    )
+      throw new TypeError('Expected a JSON value')
+    return item
+  })
+  if (text === undefined || utf8.encode(text).length > limits.message)
+    throw new Error('Liquid Surface message is invalid or exceeds ' + limits.message + ' bytes')
+  return text
+}
+
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
+
+// Omit undefined object fields, including optional keys preserved by Zod.
 export function json(value: unknown): Json {
-  checkSize(value)
-  return jsonValue.parse(value)
+  return JSON.parse(encode(value))
 }
+
+export type WireNode = {
+  kind: string
+  key?: string | number
+  props: Record<string, unknown>
+  events?: Record<string, number>
+  children?: unknown
+}
+
+export type Message =
+  | { type: 'frame'; revision: number; tree: unknown }
+  | { type: 'error'; fatal: boolean; message: string }
+  | { type: 'call'; id: number; name: string; args: unknown }
+  | { type: 'cancel'; id: number }
 
 export type Start = {
   type: 'start'
@@ -35,14 +66,3 @@ export type Response = { type: 'result'; id: number } & (
   { ok: true; value: Json } | { ok: false; error: string }
 )
 export type Request = Start | Dispatch | Response | { type: 'release'; revision: number }
-
-const id = z.int().nonnegative()
-export const message = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('frame'), revision: id, tree: z.unknown() }),
-  z.object({ type: z.literal('error'), fatal: z.boolean(), message: z.string() }),
-  z.object({ type: z.literal('call'), id, name: z.string(), args: z.unknown() }),
-  z.object({ type: z.literal('cancel'), id }),
-])
-export type Message = z.output<typeof message>
-export const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : String(error)

@@ -1,17 +1,13 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
-const options = {
+const { metafile } = await build({
   bundle: true,
   format: 'esm',
   target: 'es2023',
   outdir: 'dist',
   legalComments: 'linked',
   logLevel: 'info',
-}
-await build({ ...options, entryPoints: ['src/index.ts', 'src/author.ts'], packages: 'external' })
-const { metafile } = await build({
-  ...options,
   entryPoints: ['src/worker.ts'],
   minify: true,
   metafile: true,
@@ -27,7 +23,9 @@ for (const path of Object.keys(metafile.inputs)) {
 const notices = await Promise.all(
   [...packages].map(async (root) => {
     const { name, version } = JSON.parse(await readFile(root + '/package.json', 'utf8'))
-    return name + ' ' + version + '\n\n' + (await readFile(root + '/LICENSE', 'utf8'))
+    const license = (await readdir(root)).find((file) => /^licen[cs]e(?:\.(txt|md))?$/i.test(file))
+    if (!license) throw new Error('Missing license for ' + name)
+    return name + ' ' + version + '\n\n' + (await readFile(root + '/' + license, 'utf8'))
   }),
 )
 await writeFile('dist/THIRD_PARTY_NOTICES.txt', notices.sort().join('\n---\n\n'))

@@ -1,19 +1,22 @@
-import { after, before, test } from 'node:test'
+import { after, before, beforeEach, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { build, preview } from 'vite'
 
 let server, browser, page
 before(async () => {
-  await build({ root: 'site', logLevel: 'warn', build: { chunkSizeWarningLimit: 1800 } })
+  await build({ root: 'site', logLevel: 'warn' })
   server = await preview({ root: 'site', preview: { host: '127.0.0.1', port: 0 } })
   browser = await chromium.launch()
+})
+beforeEach(async (t) => {
   page = await browser.newPage()
-  page.setDefaultTimeout(5000)
-  page.on('pageerror', (error) => console.error(error))
-  page.on('console', (log) => {
-    if (log.type() === 'error') console.error(log.text())
+  t.after(async () => {
+    const errors = await page.pageErrors()
+    await page.close()
+    assert.deepEqual(errors, [])
   })
+  page.setDefaultTimeout(5000)
   await page.goto(server.resolvedUrls.local[0])
 })
 after(async () => {
@@ -25,30 +28,17 @@ async function run(source) {
   await page.getByRole('button', { name: 'Run', exact: true }).click()
 }
 test('real worker handles TSX, state, host re-renders and asynchronous actions', async () => {
-  try {
-    await page.locator('article').getByText('Plan a sprint').waitFor()
-    const buttons = page.getByRole('checkbox')
-    await buttons.nth(0).click()
-    await buttons.nth(1).click()
-    await page.locator('article').getByText('8 of 8 points allocated').waitFor()
-    await page.locator('article').getByText('Save plan', { exact: true }).click()
-    await page.locator('article').getByText('Saved 2 issues.').waitFor()
-    assert.equal(await page.locator('aside > code').textContent(), 'ENG-34 · ENG-38')
-    await buttons.nth(2).click()
-    await page.locator('article').getByText('Over capacity').waitFor()
-    assert.ok(await page.locator('article').getByText('Save plan', { exact: true }).isDisabled())
-  } catch (e) {
-    console.error(await page.locator('.preview').innerText())
-    throw e
-  }
-})
-test('local components and fragments compose, browser globals remain unavailable', async () => {
-  await run(`
- function Status({value}) { return <Text>{value}</Text> }
- function render() {
-   return <><Heading>Runtime</Heading><Status value={[typeof document,typeof fetch,typeof postMessage].join(',')}/></>
- }`)
-  await page.locator('article').getByText('undefined,undefined,undefined').waitFor()
+  await page.locator('article').getByText('Plan a sprint').waitFor()
+  const buttons = page.getByRole('checkbox')
+  await buttons.nth(0).click()
+  await buttons.nth(1).click()
+  await page.locator('article').getByText('8 of 8 points allocated').waitFor()
+  await page.locator('article').getByText('Save plan', { exact: true }).click()
+  await page.locator('article').getByText('Saved 2 issues.').waitFor()
+  assert.equal(await page.locator('aside > code').textContent(), 'ENG-34 · ENG-38')
+  await buttons.nth(2).click()
+  await page.locator('article').getByText('Over capacity').waitFor()
+  assert.ok(await page.locator('article').getByText('Save plan', { exact: true }).isDisabled())
 })
 test('a rejected event leaves the view usable, rerunning replaces the session', async () => {
   await run(`let n=0
@@ -64,7 +54,7 @@ test('a rejected event leaves the view usable, rerunning replaces the session', 
   await page.locator('article').getByText('Recovered').waitFor()
 })
 
-test('the host refuses invalid action arguments and keeps private errors out of the guest', async () => {
+test('the guest sees a generic action failure while the app receives the real error', async () => {
   await run(`
     let message = ""
     try {

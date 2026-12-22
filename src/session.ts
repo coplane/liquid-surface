@@ -1,19 +1,21 @@
 import { Host, Runtime, type Json as GuestJson } from 'psychoscript'
 import { transform } from 'sucrase'
 import { controller } from './guest.js'
-import { checkSize, limits, json, type Start, type Dispatch, type Json } from './protocol.js'
+import { checkSource, encode, limits, type Start, type Dispatch } from './protocol.js'
 
-type Invoke = (name: string, args: Json, signal: AbortSignal) => Promise<GuestJson>
+type Invoke = (name: string, args: unknown, signal: AbortSignal) => Promise<GuestJson>
 
 export function session(invoke: Invoke) {
   const prefix = 'surface_' + crypto.randomUUID().replaceAll('-', '')
+  let revision = 0
   const vm = Runtime.make({
     limits: { timeoutMs: limits.evaluationMs, maxOutputBytes: limits.message, maxValueDepth: 96 },
     globals: () => ({
       [prefix + '_invoke']: Host.fn(
         ([name, args], call) => {
           if (typeof name !== 'string') throw new Error('Expected action name')
-          return invoke(name, json(args), call.signal)
+          encode(args)
+          return invoke(name, args, call.signal)
         },
         { type: 'async' },
       ),
@@ -28,7 +30,7 @@ export function session(invoke: Invoke) {
   }
   return {
     async start({ source, input, actions, components }: Start) {
-      checkSize(source, limits.source)
+      checkSource(source)
       const { code } = transform(source, {
         transforms: ['typescript', 'jsx'],
         production: true,
@@ -37,22 +39,24 @@ export function session(invoke: Invoke) {
         jsxFragmentPragma: '__fragment',
         filePath: 'surface.tsx',
       })
-      // Compile source as a separate cell. Never pass transformed code to native eval.
+      // Keep guest source in a separate cell, outside the controller's lexical scope.
       const params = ['input', 'actions', '__jsx', '__fragment', ...components].join(',')
-      await evaluate(`const setup = async (${params}) => {
+      await evaluate(`const ${prefix}_setup = async (${params}) => {
 ${code}
-return render
+return typeof render === 'function' ? render : undefined
 }; void 0`)
       await evaluate(
-        `${controller}
-const ${prefix} = await mount(setup, components, names, input, ${prefix}_invoke)
+        `const ${prefix} = await (${controller})(${prefix}_setup, components, names, input, ${prefix}_invoke, maxDepth, maxNodes)
 void 0`,
-        { components, names: actions, input },
+        { components, names: actions, input, maxDepth: limits.depth, maxNodes: limits.nodes },
       )
     },
     dispatch: (event: Dispatch) => evaluate(`await ${prefix}.dispatch(event); void 0`, { event }),
-    draw: () => evaluate(`await ${prefix}.draw()`),
+    async draw() {
+      const tree = await evaluate(`await ${prefix}.draw(revision)`, { revision: ++revision })
+      return { tree, revision }
+    },
     release: (revision: number) =>
-      evaluate(`${prefix}.release(current); void 0`, { current: revision }),
+      evaluate(`await ${prefix}.release(current); void 0`, { current: revision }),
   }
 }

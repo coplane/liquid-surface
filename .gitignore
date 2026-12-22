@@ -6,3 +6,9 @@ site/guest/catalog.d.ts
 site/guest/pricing/catalog.d.ts
 site/public/*.tgz
 .wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
+!.dev.vars.example

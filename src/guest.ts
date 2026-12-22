@@ -1,10 +1,8 @@
-// Evaluated only by Psychoscript. A handler belongs to the frame that displayed it.
-// React releases older frames after committing the replacement, so rapid input
-// still reaches the closure the user actually interacted with.
+// Evaluated only by Psychoscript. Each revision owns its event handlers until
+// React commits a replacement frame, so rapid clicks reach the right closure.
 export const controller = `
-async function mount(setup, components, names, input, invoke) {
+async function mount(setup, components, names, input, invoke, maxDepth, maxNodes) {
   const handlers = new Map()
-  let revision = 0
   const actions = {}
   for (const name of names) {
     actions[name] = async args => {
@@ -16,35 +14,46 @@ async function mount(setup, components, names, input, invoke) {
 
   function jsx(type, props, ...children) {
     if (typeof type !== "function") throw new Error("Use catalog components, not <" + type + ">")
-    const fields = { ...props }
+    const { key, ...fields } = props ?? {}
     if (children.length) fields.children = children.length === 1 ? children[0] : children
-    return type(fields)
+    const node = type(fields)
+    if (key == null || !node || typeof node !== "object" || Array.isArray(node)) return node
+    return { ...node, key }
   }
 
   function element(kind) {
-    return props => {
-      const { key, ...fields } = props
-      return key == null ? {kind, props: fields} : {kind, key, props: fields}
-    }
+    return (props = {}) => ({kind, props})
   }
 
   const render = await setup(input, actions, jsx, props => props.children, ...components.map(element))
+  if (typeof render !== "function") throw new Error("Define function render() returning JSX")
   return {
-    async draw() {
-      const events = []
-      function encode(node) {
-        if (Array.isArray(node)) return node.map(encode)
+    async draw(revision) {
+      const callbacks = []
+      let remaining = maxNodes
+      function encode(node, depth) {
+        if (depth > maxDepth || --remaining < 0) throw new Error("Surface tree exceeds render limits")
+        if (Array.isArray(node)) return node.map(child => encode(child, depth + 1))
+        if (typeof node === "function") throw new Error("A function cannot be a child")
         if (node == null || typeof node !== "object") return node
-        const props = { ...node.props }
-        for (const key of Object.keys(props)) {
-          if (typeof props[key] === "function") props[key] = events.push(props[key]) - 1
-          else if (key === "children") props.children = encode(props.children)
+
+        const wire = { kind: node.kind, props: {} }
+        if (node.key != null) wire.key = node.key
+        for (const [name, value] of Object.entries(node.props ?? {})) {
+          if (name === "children") {
+            wire.children = encode(value, depth + 1)
+          } else if (typeof value === "function") {
+            if (!wire.events) wire.events = {}
+            wire.events[name] = callbacks.push(value) - 1
+          } else {
+            wire.props[name] = value
+          }
         }
-        return { ...node, props }
+        return wire
       }
-      const tree = encode(await render())
-      handlers.set(++revision, events)
-      return { revision, tree }
+      const tree = encode(await render(), 0)
+      handlers.set(revision, callbacks)
+      return tree
     },
     async dispatch(event) {
       const callback = handlers.get(event.revision)?.[event.id]

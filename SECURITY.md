@@ -29,6 +29,6 @@ Rate-limit expensive calls and make mutations safe to retry. Cancellation signal
 
 ## Resource limits
 
-The [protocol](src/protocol.ts) bounds source and message sizes, tree depth, node count, pending actions and queued interactions. The interpreter has a 30-second evaluation timeout. A host watchdog terminates the worker after 35 seconds without a response while a frame is outstanding. Include host action latency and any confirmations in this budget.
+The [protocol](src/protocol.ts) bounds source and message sizes, tree depth, node count, pending actions and queued interactions. The host normally waits up to 35 seconds for the worker to respond. It allows extra time while a validated host action is pending, so the user can respond to a confirmation. Each interpreter evaluation has a two-minute limit that includes time spent waiting for actions. The host stops waiting for a frame after 125 seconds, even if the script keeps requesting actions.
 
 These limits do not enforce a hard memory ceiling or a total quota across sessions. Large computations, many simultaneous surfaces and expensive host components can still exhaust browser resources. Limit concurrent mounts and keep input, output and component costs small.
