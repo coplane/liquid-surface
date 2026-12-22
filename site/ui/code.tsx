@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { Highlight, type PrismTheme } from 'prism-react-renderer'
+import { name, peerDependencies } from '../../package.json'
 
 const theme: PrismTheme = { plain: {}, styles: [] }
 
@@ -39,6 +40,17 @@ export function CopyButton({ text, label = 'Copy code' }: { text: string; label?
       {status === 'Copied' ? <Check /> : <Copy />}
       <span role="status">{status}</span>
     </button>
+  )
+}
+
+const install = `pnpm add ${name} zod@${peerDependencies.zod}`
+
+export function InstallCommand({ command = install }: { command?: string }) {
+  return (
+    <div className="install">
+      <code>{command}</code>
+      <CopyButton text={command} label="Copy install command" />
+    </div>
   )
 }
 

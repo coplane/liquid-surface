@@ -294,6 +294,41 @@ h3 {
   width: 16px;
   height: 16px;
 }
+.hero-install,
+.hero-install .install,
+.hero-install a,
+.version {
+  display: flex;
+  align-items: center;
+}
+.hero-install {
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px auto 0;
+  color: var(--ledger);
+  font-size: 13px;
+  gap: 12px;
+}
+.hero-install .install {
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+.hero-install a,
+.version {
+  gap: 3px;
+  white-space: nowrap;
+}
+.hero-install a {
+  border-left: var(--rule);
+  padding-left: 14px;
+}
+.hero-install a:hover,
+.version:hover {
+  color: var(--currency);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .figure {
   --gap: clamp(14px, 1.45vw, 24px);
   background: var(--frost);
@@ -964,6 +999,13 @@ a.logic:hover {
     gap: 9px;
     flex-wrap: wrap;
   }
+  .hero-install {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .hero-install a {
+    padding-left: 10px;
+  }
   .hero-links .button,
   .hero-links .button.primary {
     font-size: 14px;
@@ -1082,6 +1124,11 @@ a.logic:hover {
   .site-footer nav a:last-child {
     margin-left: auto;
     gap: 4px;
+  }
+}
+@media (max-width: 460px) {
+  .hero-install a {
+    display: none;
   }
 }
 @media (max-width: 400px) {

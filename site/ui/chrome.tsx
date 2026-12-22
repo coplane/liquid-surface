@@ -1,6 +1,8 @@
 import { ArrowUpRight, ArrowUp, Menu, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { version } from '../../package.json'
+import { name, version } from '../../package.json'
+
+export const npmUrl = `https://www.npmjs.com/package/${name}`
 
 function Wordmark() {
   return (
@@ -69,7 +71,9 @@ export function Footer() {
   return (
     <footer className="site-footer wrap">
       <Wordmark />
-      <span className="version">v{version}</span>
+      <a className="version" href={npmUrl}>
+        npm v{version} <ArrowUpRight />
+      </a>
       <nav aria-label="Footer">
         <a href="https://github.com/coplane/liquid-surface">GitHub</a>
         <a href="./docs.html">Documentation</a>

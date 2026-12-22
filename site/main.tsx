@@ -1,7 +1,8 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, Play } from 'lucide-react'
-import { Header, Footer } from './ui/chrome'
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react'
+import { Header, Footer, npmUrl } from './ui/chrome'
+import { InstallCommand } from './ui/code'
 import { Diagram } from './ui/diagram'
 import type { Example } from './ui/examples'
 import { Walkthrough } from './ui/walkthrough'
@@ -26,6 +27,12 @@ function Home() {
             <a className="button" href="#playground">
               <Play />
               Open playground
+            </a>
+          </div>
+          <div className="hero-install">
+            <InstallCommand />
+            <a href={npmUrl}>
+              npm <ArrowUpRight />
             </a>
           </div>
         </section>

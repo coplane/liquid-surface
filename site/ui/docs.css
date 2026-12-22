@@ -70,7 +70,6 @@
 .docs ul,
 .docs .code-window,
 .docs .counter,
-.docs .button,
 .install {
   margin-top: 20px;
 }
@@ -102,12 +101,6 @@
   padding: 1px 4px;
   color: var(--ink-2);
   overflow-wrap: anywhere;
-}
-.docs .button.primary svg {
-  transition: transform var(--dur-fast) var(--ease-standard);
-}
-.docs .button.primary:hover svg {
-  transform: translateY(2px);
 }
 .install,
 .counter,
@@ -247,9 +240,12 @@
     margin-top: 44px;
     padding-top: 44px;
   }
-  .install,
   .counter {
     padding-inline: 14px;
+  }
+  .install {
+    gap: 6px;
+    padding-inline: 12px 8px;
   }
   .install code {
     font-size: 12px;
