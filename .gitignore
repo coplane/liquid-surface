@@ -5,3 +5,4 @@ dist/
 site/guest/catalog.d.ts
 site/guest/pricing/catalog.d.ts
 site/public/*.tgz
+.wrangler/

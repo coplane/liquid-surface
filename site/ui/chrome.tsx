@@ -66,6 +66,7 @@ export function Footer() {
       <Wordmark />
       <span className="version">v{version}</span>
       <nav aria-label="Footer">
+        <a href="https://github.com/coplane/liquid-surface">GitHub</a>
         <a href="./docs.html">Documentation</a>
         <a href="./docs.html#security">Security</a>
         <a href="#top">

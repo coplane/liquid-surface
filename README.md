@@ -184,3 +184,7 @@ pnpm check
 ```
 
 `pnpm check` builds the package, typechecks host and guest separately, runs the contract tests and production Chromium suite, and checks formatting. Use `pnpm test` for the fast Node suite. See [AGENTS.md](AGENTS.md) for the code map and contribution guidelines.
+
+## Website deployment
+
+Maintainers with access to CoPlane’s Cloudflare account can run `pnpm dlx wrangler@4.152.0 deploy` from the repository root. Wrangler runs `pnpm site:build` and publishes only `site/dist` to [liquidsurface.coplane.dev](https://liquidsurface.coplane.dev).
