@@ -1,4 +1,4 @@
-import { component, defineCatalog, event, Surface } from 'liquid-surface'
+import { component, defineCatalog, event, Surface } from '@coplane/liquid-surface'
 import { z } from 'zod'
 
 export const catalog = defineCatalog({
