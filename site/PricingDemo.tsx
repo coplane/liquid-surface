@@ -1,4 +1,4 @@
-import { Surface } from 'psychoui'
+import { Surface } from 'liquid-surface'
 import { pricing } from './pricing'
 import source from './guest/pricing/price.tsx?raw'
 

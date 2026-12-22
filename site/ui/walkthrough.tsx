@@ -36,8 +36,8 @@ const steps = [
     title: 'Render it in React',
     body: (
       <>
-        Pass the TSX string to <code>Surface</code>. Psychoscript runs it in a Web Worker. PsychoUI
-        checks the result against your catalog before React renders it in the page.
+        Pass the TSX string to <code>Surface</code>. Psychoscript runs it in a Web Worker. Liquid
+        Surface checks the result against your catalog before React renders it in the page.
       </>
     ),
     filename: 'PricingDemo.tsx',

@@ -15,7 +15,10 @@ export type SurfaceProps<I extends z.ZodType, A extends Actions> = {
 } & (keyof A extends never ? { actions?: never } : { actions: Handlers<A> })
 
 function defaultWorker() {
-  return new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'psychoui' })
+  return new Worker(new URL('./worker.js', import.meta.url), {
+    type: 'module',
+    name: 'liquid-surface',
+  })
 }
 
 type Frame = { node: ReactNode; revision: number; release: (revision: number) => void }

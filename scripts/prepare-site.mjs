@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
-import { declarations } from 'psychoui/author'
+import { declarations } from 'liquid-surface/author'
 
 // Load only trusted host catalogs. Each guest script has its own ambient globals.
 await build({

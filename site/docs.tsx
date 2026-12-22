@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, Download } from 'lucide-react'
-import { version } from '../package.json'
+import { name, version } from '../package.json'
 import { Header, Footer } from './ui/chrome'
 import { Code, CopyButton } from './ui/code'
 import { Counter } from './ui/counter'
@@ -9,7 +9,7 @@ import counter from './ui/counter.tsx?raw'
 import './style.css'
 import './ui/docs.css'
 
-const archive = 'psychoui-' + version + '.tgz'
+const archive = `${name}-${version}.tgz`
 const install = 'pnpm add ./' + archive + ' zod@^4.2.0'
 const sections = [
   ['start', 'Get started'],
@@ -49,7 +49,7 @@ function Editor({ source }: { source: string }) {
   )
 }`
 const types = `import { writeFile } from 'node:fs/promises'
-import { declarations } from 'psychoui/author'
+import { declarations } from 'liquid-surface/author'
 import { catalog } from './counter'
 
 await writeFile('catalog.d.ts', await declarations(catalog))`
@@ -90,8 +90,8 @@ function Docs() {
               writing a short TSX script.
             </p>
             <p>
-              This preview of PsychoUI is available as a local package. Download the archive, move
-              it to the root of a React 19 project using Vite and run the install command there.
+              Download the Liquid Surface archive, move it to the root of a React 19 project using
+              Vite and run the install command there.
             </p>
             <a href={'./' + archive} download className="button primary">
               <Download />
@@ -114,8 +114,8 @@ function Docs() {
               <Counter />
             </div>
             <p>
-              Each click increments <code>count</code>. PsychoUI then calls <code>render()</code>{' '}
-              again to update the button label.
+              Each click increments <code>count</code>. Liquid Surface then calls{' '}
+              <code>render()</code> again to update the button label.
             </p>
           </section>
           <section id="components">
@@ -182,10 +182,10 @@ function Docs() {
               parent React component renders again.
             </p>
             <p>
-              PsychoUI handles one event at a time. After a handler succeeds, PsychoUI calls{' '}
-              <code>render()</code> again and sends the full view to React. While a handler awaits{' '}
-              <code>actions.save</code>, later clicks wait in a queue. To show “Saving…” during the
-              request, track its progress in <code>Editor</code> with React state.
+              The worker handles one event at a time. While a handler awaits an action, new events
+              wait in a queue. When the handler succeeds, the worker calls <code>render()</code>{' '}
+              again and sends the full view to React. To show a loading indicator while the action
+              runs, use local state in your React component.
             </p>
             <p>
               Scripts can’t use React hooks, timers or DOM APIs. For interactions that need
@@ -219,8 +219,8 @@ function Docs() {
           <section id="types">
             <h2>TypeScript</h2>
             <p>
-              PsychoUI removes type annotations when it runs a script. For editor completions and
-              type checking, generate declarations from the same catalog in Node.
+              Liquid Surface removes type annotations when it runs a script. For editor completions
+              and type checking, generate declarations from the same catalog in Node.
             </p>
             <Snippet title="generate.ts" source={types} />
             <p>
@@ -233,8 +233,8 @@ function Docs() {
           <section id="security">
             <h2>Security</h2>
             <p>
-              PsychoUI is experimental and has not had an independent security review. Start with a
-              low-risk use case and only supply data the script can read.
+              Liquid Surface is experimental and has not had an independent security review. Start
+              with a low-risk use case and only supply data the script can read.
             </p>
             <h3>Where the code runs</h3>
             <p>
@@ -250,9 +250,9 @@ function Docs() {
             <h3>What your app controls</h3>
             <ul>
               <li>
-                <strong>Rendering.</strong> PsychoUI checks the tree against your catalog before
-                React renders it. Adapters have the page’s full privileges. Keep raw HTML, external
-                URLs, arbitrary styles and DOM attributes out of the public props.
+                <strong>Rendering.</strong> Liquid Surface checks the tree against your catalog
+                before React renders it. Adapters have the page’s full privileges. Keep raw HTML,
+                external URLs, arbitrary styles and DOM attributes out of the public props.
               </li>
               <li>
                 <strong>Actions.</strong> A script can call an exposed action as soon as it loads.
@@ -269,23 +269,24 @@ function Docs() {
           <section id="comparison">
             <h2>Other Gen UI frameworks</h2>
             <p>
-              Generative UI libraries differ in what agents write and where the code runs. PsychoUI
-              runs TSX in a Web Worker and renders your React components without an iframe.
+              Generative UI libraries differ in what agents write and where the code runs. Liquid
+              Surface runs TSX in a Web Worker and renders your React components without an iframe.
             </p>
             <FrameworkTable />
             <h3>How much should the agent decide?</h3>
             <p>
               In json-render, an agent can{' '}
               <a href="https://json-render.dev/docs/watchers">watch for state changes</a> and call a{' '}
-              <a href="https://json-render.dev/docs/computed-values">function you register</a>. In
-              PsychoUI, the agent can also write the function itself and call it from an async event
-              handler. Your app still decides which actions the handler can invoke.
+              <a href="https://json-render.dev/docs/computed-values">function you register</a>. With
+              Liquid Surface, the agent can also write the function itself and call it from an async
+              event handler. Your app still decides which actions the handler can invoke.
             </p>
             <h3>Where the UI lives</h3>
             <p>
               Components in your React tree inherit your theme and context. They also run with your
-              page’s privileges. A sandboxed iframe isolates the renderer from the host page, but
-              the two sides need to exchange data and coordinate styling explicitly.
+              page’s privileges. Web hosts typically display MCP Apps in a sandboxed iframe. This
+              keeps the UI separate from the host page, so the app and host need to share data and
+              coordinate styling explicitly.
             </p>
           </section>
         </div>

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { component, defineCatalog, event } from 'psychoui'
+import { component, defineCatalog, event } from 'liquid-surface'
 
 export const catalog = defineCatalog({
   input: z.object({

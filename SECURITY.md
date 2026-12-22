@@ -1,6 +1,6 @@
 # Security model
 
-PsychoUI runs guest scripts in a confined interpreter. Treat the source, guest state, frames and action requests as untrusted. The host application, its adapters and actions, the compiler, the interpreter and the browser are trusted dependencies.
+Liquid Surface runs guest scripts in a confined interpreter. Treat the source, guest state, frames and action requests as untrusted. The host application, its adapters and actions, the compiler, the interpreter and the browser are trusted dependencies.
 
 This is an experimental library. It has not had an independent security review. Avoid sensitive workloads until you have assessed these boundaries for your application.
 

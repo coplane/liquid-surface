@@ -1,6 +1,6 @@
-# Working on PsychoUI
+# Working on Liquid Surface
 
-PsychoUI lets a guest write TSX while the application owns the React components and actions. Keep the public API small enough to explain with the [sprint planner](site/guest/planner.tsx).
+Liquid Surface lets a guest write TSX while the application owns the React components and actions. Keep the public API small enough to explain with the [sprint planner](site/guest/planner.tsx).
 
 ## Code map
 

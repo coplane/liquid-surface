@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import ts from 'typescript'
 import { z } from 'zod'
-import { component, defineCatalog, event } from 'psychoui'
-import { declarations } from 'psychoui/author'
+import { component, defineCatalog, event } from 'liquid-surface'
+import { declarations } from 'liquid-surface/author'
 
 const catalog = defineCatalog({
   input: z.object({ initial: z.number() }),

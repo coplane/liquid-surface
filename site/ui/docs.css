@@ -180,7 +180,7 @@
   letter-spacing: var(--tracking-control);
 }
 .frameworks th:first-child {
-  width: 102px;
+  width: 118px;
 }
 .frameworks th:nth-child(2) {
   width: 13%;

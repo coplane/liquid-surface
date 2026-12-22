@@ -1,4 +1,4 @@
-import { component, defineCatalog, event } from 'psychoui'
+import { component, defineCatalog, event } from 'liquid-surface'
 import { z } from 'zod'
 import { Meter, Metric, Stack, Stepper } from './controls'
 

@@ -1,4 +1,4 @@
-# PsychoUI
+# Liquid Surface
 
 Let an agent write an interactive view with your React components. You choose the components and actions. The agent writes ordinary TypeScript functions, state and JSX.
 
@@ -31,14 +31,14 @@ Run `pnpm site:build` to build the site and quickstart in `site/dist`. The downl
 
 ## Add a surface to React
 
-PsychoUI is a local package. Run `pnpm build` in this repository, then `pnpm add /path/to/psychoui zod` in a React 19 app. The examples use Vite, Zod 4 and a modern browser on HTTPS or localhost.
+Run `pnpm build` in this repository, then `pnpm add /path/to/liquid-surface zod` in a React 19 app. The examples use Vite, Zod 4 and a modern browser on HTTPS or localhost.
 
 ### 1. Define your catalog
 
 Declare just the props your application supports. A render function is a trusted React component. It can use hooks, context and your existing design system.
 
 ```tsx
-import { component, defineCatalog, event } from 'psychoui'
+import { component, defineCatalog, event } from 'liquid-surface'
 import { z } from 'zod'
 
 export const catalog = defineCatalog({
@@ -69,7 +69,7 @@ Catalog names become JSX identifiers. Use PascalCase for components and lower ca
 ### 2. Mount the script
 
 ```tsx
-import { Surface } from 'psychoui'
+import { Surface } from 'liquid-surface'
 import { catalog } from './catalog'
 
 export function Counter({ source }: { source: string }) {
@@ -144,7 +144,7 @@ For editor completions or a separate typecheck, generate ambient TypeScript decl
 
 ```ts
 import { writeFile } from 'node:fs/promises'
-import { declarations } from 'psychoui/author'
+import { declarations } from 'liquid-surface/author'
 import { catalog } from './catalog'
 
 await writeFile('guest/catalog.d.ts', await declarations(catalog))
@@ -154,7 +154,7 @@ Keep guest files in their own [TypeScript project](site/guest/tsconfig.json) wit
 
 ### Guest programming model
 
-- Define `function render()` at the top level and keep it free of side effects. PsychoUI processes events one at a time and redraws after each successful handler. The script can’t show intermediate changes while a handler awaits an action. Use React state in your app for progress indicators.
+- Define `function render()` at the top level and keep it free of side effects. Liquid Surface processes events one at a time and redraws after each successful handler. The script can’t show intermediate changes while a handler awaits an action. Use React state in your app for progress indicators.
 - Compose views with local functions and JSX. Only registered components cross into React. Guest functions have no React hooks or lifecycle. Helpers run as normal functions.
 - Use the JavaScript subset supported by Psychoscript. Avoid imports, exports, raw HTML tags, timers, browser APIs and third-party packages. The compiler strips TypeScript annotations without typechecking them.
 - A rejected handler leaves the last frame visible. Changes to guest variables before the error are retained. Setup, render and frame validation errors end the session. Use a React error boundary for failures in your own adapters.
@@ -172,7 +172,7 @@ Worker                                        React host
 
 Each frame contains a complete tree and a revision number. Functions stay in the interpreter. An event carries the revision and handler ID that produced the visible control. Once React commits a replacement frame, the worker can release older callbacks. Action replies bypass the event queue so a handler can await its own result.
 
-The default worker uses `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`. If your bundler needs an explicit URL, import `psychoui/worker.js?url` in Vite and pass a stable `createWorker={() => new Worker(url, { type: 'module' })}` factory defined outside the component.
+The default worker uses `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`. If your bundler needs an explicit URL, import `liquid-surface/worker.js?url` in Vite and pass a stable `createWorker={() => new Worker(url, { type: 'module' })}` factory defined outside the component.
 
 ## Development
 

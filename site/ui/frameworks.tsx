@@ -10,11 +10,11 @@ const columns = [
 
 const approaches = [
   {
-    name: 'PsychoUI',
+    name: 'Liquid Surface',
     href: './#how-it-works',
     syntax: 'TSX',
     behavior: 'New functions, local state and async event handlers',
-    components: 'Your React catalog',
+    components: 'Your registered components',
     rendering: 'React in your app',
     logic: 'Worker for TSX, app for actions',
   },
@@ -23,7 +23,7 @@ const approaches = [
     href: 'https://json-render.dev/docs',
     syntax: 'JSON spec',
     behavior: 'Bindings, conditions and calls to registered functions',
-    components: 'Your component registry',
+    components: 'Your registered components',
     rendering: 'React or React Native',
     logic: 'Renderer and app handlers',
   },

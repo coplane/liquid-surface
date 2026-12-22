@@ -1,4 +1,4 @@
-import { component, defineCatalog, event, Surface } from 'psychoui'
+import { component, defineCatalog, event, Surface } from 'liquid-surface'
 import { z } from 'zod'
 
 export const catalog = defineCatalog({

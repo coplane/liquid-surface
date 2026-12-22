@@ -6,7 +6,7 @@ import { checkSize, limits, json, type Start, type Dispatch, type Json } from '.
 type Invoke = (name: string, args: Json, signal: AbortSignal) => Promise<GuestJson>
 
 export function session(invoke: Invoke) {
-  const prefix = 'psy_' + crypto.randomUUID().replaceAll('-', '')
+  const prefix = 'surface_' + crypto.randomUUID().replaceAll('-', '')
   const vm = Runtime.make({
     limits: { timeoutMs: limits.evaluationMs, maxOutputBytes: limits.message, maxValueDepth: 96 },
     globals: () => ({

@@ -18,10 +18,7 @@ function Home() {
       <main>
         <section className="hero">
           <h1>Generative UI in TypeScript</h1>
-          <p>
-            Agents build interactive views with your React components. You decide which data and
-            actions they can use.
-          </p>
+          <p>Run agent-written TSX in a sandbox. Render it with your own React components.</p>
           <div className="hero-links">
             <a className="button primary" href="./docs.html">
               Get started <ArrowRight />

@@ -1,5 +1,5 @@
 {
-  "name": "psychoui",
+  "name": "liquid-surface",
   "version": "0.1.0",
   "description": "Run interactive TSX in a worker and render it with your own React components.",
   "type": "module",

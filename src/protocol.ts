@@ -16,7 +16,7 @@ export type Json = z.infer<typeof jsonValue>
 export function checkSize(value: unknown, max: number = limits.message) {
   const encoded = JSON.stringify(value)
   if (encoded === undefined || new TextEncoder().encode(encoded).length > max)
-    throw new Error('PsychoUI message is invalid or exceeds ' + max + ' bytes')
+    throw new Error('Liquid Surface message is invalid or exceeds ' + max + ' bytes')
 }
 export function json(value: unknown): Json {
   checkSize(value)

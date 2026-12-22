@@ -82,7 +82,7 @@ export function connect<A extends Actions>(
     }
   }
   worker.onerror = (event) =>
-    report(new Error(event.message || 'Could not start the PsychoUI worker'))
+    report(new Error(event.message || 'Could not start the Liquid Surface worker'))
   worker.onmessageerror = () => report(new Error('Unreadable worker message'))
   worker.onmessage = ({ data }: MessageEvent<unknown>) => {
     if (closed) return

@@ -87,8 +87,8 @@ function Execution({ active }: { active: boolean }) {
           <PanelsTopLeft /> Native React rendering <ArrowUpRight className="peek" />
         </span>
         <span className="task-copy">
-          PsychoUI checks components and props against your catalog. React renders the UI in your
-          page.
+          Liquid Surface checks components and props against your catalog. React renders the UI in
+          your page.
         </span>
       </a>
       <a href="./docs.html#actions" className="module">
@@ -96,8 +96,8 @@ function Execution({ active }: { active: boolean }) {
           <SquareFunction /> App actions <ArrowUpRight className="peek" />
         </span>
         <span className="task-copy">
-          The script can call actions you register in your app. PsychoUI checks the arguments and
-          results.
+          The script can call actions you register in your app. Liquid Surface checks the arguments
+          and results.
         </span>
       </a>
     </div>
@@ -107,7 +107,7 @@ function Execution({ active }: { active: boolean }) {
 export function Diagram({ inspect }: { inspect: (stage: number) => void }) {
   const [showRuntime, setShowRuntime] = useState(false)
   return (
-    <figure className="figure wrap" aria-label="How PsychoUI builds and runs an interface">
+    <figure className="figure wrap" aria-label="How Liquid Surface builds and runs an interface">
       <div className="segmented diagram-switch" role="group" aria-label="Diagram view">
         <button
           aria-pressed={!showRuntime}

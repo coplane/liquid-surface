@@ -2,6 +2,15 @@ import { ArrowUpRight, ArrowUp, Menu, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { version } from '../../package.json'
 
+function Wordmark() {
+  return (
+    <a className="wordmark" href="./">
+      <img src="./favicon.svg" alt="" width="30" height="30" />
+      Liquid Surface
+    </a>
+  )
+}
+
 export function Header({ docs = false }: { docs?: boolean }) {
   const [open, setOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -23,9 +32,7 @@ export function Header({ docs = false }: { docs?: boolean }) {
       }}
     >
       <div className="wrap nav-inner">
-        <a className="wordmark" href="./">
-          PsychoUI
-        </a>
+        <Wordmark />
         <button
           ref={menuButton}
           className="nav-menu icon"
@@ -56,9 +63,7 @@ export function Header({ docs = false }: { docs?: boolean }) {
 export function Footer() {
   return (
     <footer className="site-footer wrap">
-      <a className="wordmark" href="./">
-        PsychoUI
-      </a>
+      <Wordmark />
       <span className="version">v{version}</span>
       <nav aria-label="Footer">
         <a href="./docs.html">Documentation</a>
