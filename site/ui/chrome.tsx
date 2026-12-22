@@ -35,7 +35,7 @@ export function Header({ docs = false }: { docs?: boolean }) {
         <div className="brand">
           <Wordmark />
           <a href="https://coplane.com" className="byline">
-            by <img src="./coplane.svg" alt="" width="22" height="18" /> CoPlane
+            by <img src="./coplane.svg" alt="CoPlane" width="68" height="20" />
           </a>
         </div>
         <button

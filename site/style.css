@@ -179,10 +179,13 @@ h3 {
   gap: 14px;
 }
 .byline {
-  gap: 5px;
+  gap: 7px;
   color: var(--ledger);
   font-size: 14px;
   white-space: nowrap;
+}
+.byline img {
+  filter: brightness(0);
 }
 .byline:hover {
   color: var(--ink-2);
@@ -1093,7 +1096,7 @@ a.logic:hover {
     gap: 4px;
   }
   .byline img {
-    width: 18px;
+    width: 58px;
     height: auto;
   }
 }
